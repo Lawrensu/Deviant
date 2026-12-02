@@ -50,6 +50,7 @@ private:
     SinglyLinkedList<std::string> log;
 
     AsciiArt loadArt(const std::string& fileName, float maxWidth, float maxHeight);
+    AsciiArt loadTextArt(const std::string& fileName);
     void drawArt(const AsciiArt& art, float x, float y, float width, float height, Color color);
     void drawText(const std::string& text, float x, float y, Color color);
     std::string fitSidePanel(const std::string& path);

@@ -2,6 +2,9 @@
 #include "../game/Game.h"
 #include "../game/Sandbox.h"
 
+// Seconds for the music to fade out, and again to fade in
+const float MUSIC_FADE_SECONDS = 1.5f;
+
 // Every file the game can play, listed in notes/assets.md
 const int MUSIC_COUNT = 7;
 const char* MUSIC_NAMES[MUSIC_COUNT] = {
@@ -15,13 +18,34 @@ const char* SOUND_NAMES[SOUND_COUNT] = {
     "astra_active", "astra_hunt", "astra_catch", "astra_recognise", "astra_reveal", "astra_truth", "astra_contained", "astra_escaped"
 };
 
+// The folder inside assets/audio that holds a file, chosen by the start of its name
+static std::string audioFolder(const std::string& fileName)
+{
+    if (fileName.rfind("music_", 0) == 0)
+    {
+        return "bgm";
+    }
+
+    if (fileName.rfind("sfx_", 0) == 0)
+    {
+        return "sfx";
+    }
+
+    if (fileName.rfind("fable_", 0) == 0)
+    {
+        return "fable";
+    }
+
+    return "astra";
+}
+
 // The full path of a file in the audio folder beside the executable
 static std::string audioPath(const std::string& fileName)
 {
-    return Sandbox::gameFolder() + "/assets/audio/" + fileName;
+    return Sandbox::gameFolder() + "/assets/audio/" + audioFolder(fileName) + "/" + fileName;
 }
 
-Audio::Audio() : currentMusic(""), playingVoice("") {}
+Audio::Audio() : currentMusic(""), nextMusic(""), musicVolume(0.0f), playingVoice("") {}
 
 void Audio::load()
 {
@@ -76,25 +100,8 @@ void Audio::unload()
 
 void Audio::playMusic(const std::string& name)
 {
-    if (name == currentMusic)
-    {
-        return;
-    }
-
-    Music* playing = music.find(currentMusic);
-
-    if (playing != nullptr)
-    {
-        StopMusicStream(*playing);
-    }
-
-    currentMusic = name;
-    Music* next = music.find(name);
-
-    if (next != nullptr)
-    {
-        PlayMusicStream(*next);
-    }
+    // Only record the request, update() fades to it
+    nextMusic = name;
 }
 
 void Audio::takeSounds(Game& game)
@@ -123,10 +130,57 @@ void Audio::takeSounds(Game& game)
 
 void Audio::update()
 {
+    float dt = GetFrameTime();
+
+    if (currentMusic != nextMusic)
+    {
+        // Fade the old track out, nothing playing means switch at once
+        if (currentMusic.empty())
+        {
+            musicVolume = 0.0f;
+        }
+        else
+        {
+            musicVolume -= dt / MUSIC_FADE_SECONDS;
+        }
+
+        if (musicVolume <= 0.0f)
+        {
+            musicVolume = 0.0f;
+
+            Music* old = music.find(currentMusic);
+
+            if (old != nullptr)
+            {
+                StopMusicStream(*old);
+            }
+
+            currentMusic = nextMusic;
+            Music* next = music.find(currentMusic);
+
+            if (next != nullptr)
+            {
+                SetMusicVolume(*next, 0.0f);
+                PlayMusicStream(*next);
+            }
+        }
+    }
+    else
+    {
+        // Fade the track in
+        musicVolume += dt / MUSIC_FADE_SECONDS;
+
+        if (musicVolume > 1.0f)
+        {
+            musicVolume = 1.0f;
+        }
+    }
+
     Music* playing = music.find(currentMusic);
 
     if (playing != nullptr)
     {
+        SetMusicVolume(*playing, musicVolume);
         UpdateMusicStream(*playing);
     }
 

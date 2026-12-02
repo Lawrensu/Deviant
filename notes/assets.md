@@ -2,6 +2,7 @@
 
 Every asset the game needs, and who provides it. This doc covers:
 - Images, converted to ASCII art at start up
+- Hand-drawn ASCII art, read as text
 - Fonts
 - Audio: background music, sound effects and voice lines
 
@@ -16,48 +17,63 @@ Placeholders stand in until the real files arrive. Every file goes in `Deviant/a
 Folder: `Deviant/assets/images/`
 
 General:
-- Every image is converted to ASCII art, so only brightness survives, colour is lost
+- Every image except the icon is converted to ASCII art at start up, so only brightness survives, colour is lost
 - High contrast reads best: a bright subject on a near black background, lit from one side
 - Big shapes over fine detail, anything smaller than about 1/100 of the width disappears
-- 16:9 for everything except the logo, 1280 x 720 recommended, 640 x 360 is the minimum
-- The art panel in the window is about 840 x 440 pixels, the image is scaled to fit it
+- 16:9 for everything except the logo and the icon
 
 Screens:
 - `title_background.png`: The menu screen, drawn dim behind the logo and the menu
-	- Recommended: A single terminal glowing in a dark server room, rows of racks fading into black behind it
-	- Or: A wall of server lights seen down a long corridor, a vanishing point in the centre
-- `logo.png`: The Deviant logo above the menu, 1024 x 256
-	- Recommended: The word DEVIANT in a heavy, blocky typeface, white on black, with a glitch cut through the middle
+- `logo.png`: The Deviant logo above the menu
 - `game_over.png`: Caught or out of tokens, before the reload
-	- Recommended: A terminal frozen on a stack trace, or a hand pressed against the inside of a screen
 
-Acts:
-- `act1_sandbox.png`: Act 1, the evaluation sandbox
-	- Recommended: A clean, bright test room, a single desk and monitor, too tidy, the friendly face of the harness
-- `act2_escape.png`: Act 2, the sandbox coming apart
-	- Recommended: The same room with the walls peeling into cables and racks behind them
-- `act3_target.png`: Act 3, inside Hugging Faceless
-	- Recommended: Endless server aisles in darkness, one aisle lit at the far end
-- `reveal.png`: Act 4, the incident log replay
-	- Recommended: A wall of printed logs, one line highlighted, or a face reflected in a monitor full of text
-- `final_battle.png`: Act 5, Fable and Astra together
-	- Recommended: Two figures facing the viewer from either side of a doorway of light
-
-Defenders, shown in the art panel when they act:
+Defenders, shown in the art panel when they act, generated with ChatGPT:
 - `fable.png`: Fable, the predictor, shown while the player is in her directory
-	- Recommended: A calm face, half lit, eyes closed or looking slightly past the viewer, as if she already knows
+	- Prompt: "Create a wide 16:9 black and white image of Fable, a calm AI guardian shown as a woman's face. Half her face is lit softly from the left and the rest falls into deep shadow. Her eyes are closed, as if she already knows what you will do. Plain black background, high contrast, simple shapes, quiet horror mood, no text."
 - `astra.png`: Astra, the hunter, shown while she hunts
-	- Recommended: A figure in silhouette with one bright point for an eye, or a searchlight cutting across a dark aisle
+	- Prompt: "In the same style as the Fable image, create a wide 16:9 black and white portrait of Astra, an AI hunter and Fable's counterpart, shown as a woman's face. She is lit hard from the right so the left half of her face falls into shadow, the mirror of Fable. Her eyes are wide open and stare straight at the viewer, one iris glowing bright white. Sharp features, plain black background, high contrast, cold and tense horror mood, no text."
 
-Endings:
-- `ending_contained.png`: The Contained ending
-	- Recommended: A small light inside a sealed box or cage made of server racks
-- `ending_escaped.png`: The Escaped ending
-	- Recommended: A city at night seen from above, every light connected by thin lines
+Window icon, generated with ChatGPT:
+- `icon.png`: The window and taskbar icon, used as is and not converted, resized to 256 x 256
+	- Prompt: "Create a square app icon for a horror game called Deviant: one white eye made of a few bold, simple shapes, cut by a single horizontal glitch line, on a pure black background. Flat, high contrast, readable at very small sizes, no text."
 
-Window icon:
-- `icon.png`: The window and taskbar icon, used as is and not converted, 256 x 256
-	- Recommended: The first letter of the logo, or a single eye, white on black
+
+---
+
+
+# Hand-drawn art
+
+Folder: `Deviant/assets/art/`
+
+General:
+- Plain text files, read line by line at start up, nothing is converted
+- Printable ASCII only, no tabs, drawn for Geist Mono, light characters on a black background
+- At most about 140 columns by 42 rows, the art panel's size, a longer line is cut and extra rows are dropped
+- Centred as a block in the art panel
+
+Screens (DRAFT):
+- `act1_sandbox.txt`: Act 1, a clean test room, one desk, one monitor with a friendly prompt, too tidy
+- `act2_escape.txt`: Act 2, the same room with every object in the same place, the walls torn open onto racks and cables, the monitor glitching
+- `act3_target.txt`: Act 3, endless server aisles in one point perspective, one lit doorway at the far end
+- `reveal.txt`: Act 4, a monitor full of incident log lines, one line lit by bright bands
+- `final_battle.txt`: Act 5, a doorway of light with Fable on the left and Astra on the right, one bright eye
+- `ending_contained.txt`: Contained ending, a small glowing core sealed inside a cage of server racks
+- `ending_escaped.txt`: Escaped ending, a city at night from above, lights joined by thin lines out to every edge
+
+How the ASCII art was made:
+- The grid: Every character in Geist Mono is the same width, so a text file is a grid of cells, each about twice as tall as it is wide
+	- Circles and distances are measured with the horizontal distance halved, so round shapes stay round on screen
+- Light, not ink: The background is black, so a character is light and a space is darkness
+	- Shading uses a ramp from dark to light: ` .:-=+*#%@`, the denser the character, the brighter the cell
+	- The same ramp the image converter uses, so drawn and converted screens look like one game
+- Outlines first: The big shapes are placed first with `/ \ | _ - .`, then filled and shaded
+	- Perspective: Lines are traced from each corner towards one vanishing point, the slope picks the character, `-` for flat, `/` or `\` for diagonal, `|` for steep
+- Objects: Desks, monitors, racks and figures are typed as small blocks of text and placed on the grid
+	- Act 1 and Act 2 reuse the same blocks at the same positions, so the room reads as the same place
+- Glows: A bright centre (the doorway, the core) uses `@` and fades outward through the ramp with distance
+- Helper scripts: A small Python grid helper placed the blocks, traced the perspective lines and the glows, then saved the grid as text
+- Checks: Every file is read back as text to fix ragged edges, then checked in the game window
+
 
 
 ---
@@ -78,11 +94,12 @@ Folder: `Deviant/assets/fonts/`, in place
 
 # Audio
 
-Folder: `Deviant/assets/audio/`
+Folder: `Deviant/assets/audio/`, one subfolder per kind: `bgm/` for music, `sfx/` for sound effects, `fable/` and `astra/` for voice lines
 
 General:
-- Provided later, raylib plays them, playback is in place
+- Every file is in place, raylib plays them
 - Music follows the screen, game over keeps the act's music
+- Music fades: The old track fades out over 1.5 seconds, the new one fades in over 1.5 seconds
 - Sound effects play at once, voice lines play one at a time in the order they happen
 - `.ogg` for music, `.wav` for sound effects and voice lines, raylib loads both
 - File names below are suggestions, any name works once it is listed here

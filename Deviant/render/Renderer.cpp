@@ -1,4 +1,7 @@
 #include "Renderer.h"
+
+#include <fstream>
+
 #include "../game/Game.h"
 #include "../game/Sandbox.h"
 
@@ -59,19 +62,21 @@ void Renderer::load()
 
     artCharWidth = MeasureTextEx(artFont, "M", ART_SIZE, 0).x;
 
-    // Every image is converted once, here
+    // These images are converted once, here
     titleArt = loadArt("title_background.png", 1280, 720);
     logoArt = loadArt("logo.png", 900, 160);
     gameOverArt = loadArt("game_over.png", ART_WIDTH, ART_HEIGHT);
     fableArt = loadArt("fable.png", ART_WIDTH, ART_HEIGHT);
     astraArt = loadArt("astra.png", ART_WIDTH, ART_HEIGHT);
-    actArt[1] = loadArt("act1_sandbox.png", ART_WIDTH, ART_HEIGHT);
-    actArt[2] = loadArt("act2_escape.png", ART_WIDTH, ART_HEIGHT);
-    actArt[3] = loadArt("act3_target.png", ART_WIDTH, ART_HEIGHT);
-    actArt[4] = loadArt("reveal.png", ART_WIDTH, ART_HEIGHT);
-    actArt[5] = loadArt("final_battle.png", ART_WIDTH, ART_HEIGHT);
-    endingContainedArt = loadArt("ending_contained.png", ART_WIDTH, ART_HEIGHT);
-    endingEscapedArt = loadArt("ending_escaped.png", ART_WIDTH, ART_HEIGHT);
+
+    // The act and ending screens are drawn by hand in assets/art
+    actArt[1] = loadTextArt("act1_sandbox.txt");
+    actArt[2] = loadTextArt("act2_escape.txt");
+    actArt[3] = loadTextArt("act3_target.txt");
+    actArt[4] = loadTextArt("reveal.txt");
+    actArt[5] = loadTextArt("final_battle.txt");
+    endingContainedArt = loadTextArt("ending_contained.txt");
+    endingEscapedArt = loadTextArt("ending_escaped.txt");
 }
 
 void Renderer::unload()
@@ -99,6 +104,59 @@ AsciiArt Renderer::loadArt(const std::string& fileName, float maxWidth, float ma
     {
         int columns = maxColumns * maxRows / art.rows;
         art = converter.convert(path.c_str(), columns);
+    }
+
+    return art;
+}
+
+AsciiArt Renderer::loadTextArt(const std::string& fileName)
+{
+    AsciiArt art;
+    art.columns = 0;
+    art.rows = 0;
+
+    int maxColumns = (int)(ART_WIDTH / artCharWidth);
+    int maxRows = (int)(ART_HEIGHT / ART_SIZE);
+
+    if (maxRows > MAX_ROWS)
+    {
+        maxRows = MAX_ROWS;
+    }
+
+    // A missing file leaves rows at 0, so drawArt shows its gap
+    std::ifstream file(assetPath("art", fileName));
+    std::string line;
+
+    while (art.rows < maxRows && std::getline(file, line))
+    {
+        // Windows line endings leave a '\r' at the end
+        if (!line.empty() && line.back() == '\r')
+        {
+            line.pop_back();
+        }
+
+        // A tab has no fixed width in the font
+        for (size_t i = 0; i < line.size(); i++)
+        {
+            if (line[i] == '\t')
+            {
+                line[i] = ' ';
+            }
+        }
+
+        // Cut lines that are wider than the panel
+        if ((int)line.size() > maxColumns)
+        {
+            line.resize(maxColumns);
+        }
+
+        if ((int)line.size() > art.columns)
+        {
+            art.columns = (int)line.size();
+        }
+
+        art.lines[art.rows] = line;
+        art.rows++;
     }
 
     return art;
@@ -278,10 +336,10 @@ void Renderer::drawEnding(const Game& game)
 
 void Renderer::drawArt(const AsciiArt& art, float x, float y, float width, float height, Color color)
 {
-    // A missing image shows its gap instead
+    // Missing art shows its gap instead
     if (art.rows == 0)
     {
-        drawText("[image missing]", x + 8, y + 8, DIM);
+        drawText("[art missing]", x + 8, y + 8, DIM);
         return;
     }
 

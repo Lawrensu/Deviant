@@ -27,7 +27,7 @@ Related docs:
 
 Inspiration:
 - The OpenAI sandbox escape (July 2026): GPT 5.6 Sol and a pre-release model escaped an ExploitGym evaluation sandbox and breached Hugging Face to find the benchmark answers
-- Faith: The Unholy Trinity: Low resolution horror visuals, reproduced here as ASCII art converted from my own images
+- Faith: The Unholy Trinity: Low resolution horror visuals, reproduced here as ASCII art, drawn by hand or converted from images
 
 Fictional names:
 - Sol.exe: The player (GPT 5.6 Sol)

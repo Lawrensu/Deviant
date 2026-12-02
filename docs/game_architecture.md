@@ -53,14 +53,15 @@ Deviant/
       Save.h/.cpp         # save file and edit check
       Sandbox.h/.cpp      # files written into the game folder
     render/
-      AsciiArt.h/.cpp     # image to ASCII converter
+      AsciiArt.h/.cpp     # image to ASCII converter, the art both kinds share
       Renderer.h/.cpp     # draws every screen
     audio/
       Audio.h/.cpp        # music for each screen, sound effects and voice lines
     assets/
       images/             # source images, converted at start up
+      art/                # hand-drawn ASCII art, read as text
       fonts/              # Geist for text, Geist Mono for ASCII art
-      audio/              # background music, sound effects and voice lines
+      audio/              # bgm/ music, sfx/ effects, fable/ and astra/ voice lines
     vendor/
       raylib/             # prebuilt raylib 5.5 for MSVC, linked from Deviant.vcxproj
   docs/
@@ -571,7 +572,7 @@ private:
 class Renderer {
 public:
     std::string typing;                          // the line being typed, moved to Game::input on Enter
-    void load();                                 // fonts and art after the window opens, every image converted once
+    void load();                                 // fonts and art after the window opens, every image converted once, every text art read once
     void unload();
     void takeMessages(Game& game);               // new lines from Game::messages into the log, long lines wrap
     void clearLog();                             // when a run starts from the title
@@ -583,8 +584,16 @@ private:
     AsciiArt titleArt, logoArt, gameOverArt, fableArt, astraArt, actArt[6], endingContainedArt, endingEscapedArt;
     SinglyLinkedList<std::string> log;           // the last LOG_LINES messages, the oldest drops from the head
     std::string fitSidePanel(const std::string& path);  // a long path keeps its end after "..."
+    AsciiArt loadArt(const std::string& fileName, float maxWidth, float maxHeight);  // an image from assets/images, converted
+    AsciiArt loadTextArt(const std::string& fileName);  // a text file from assets/art, cut to the art panel
 };
 ```
+
+Where the art comes from:
+- Converted from images: The title background, the logo, game over, Fable and Astra
+- Drawn by hand as text: Acts 1 to 3, the reveal, the final battle and both endings
+- Both end as the same `AsciiArt`, so `drawArt` draws them the same way, centred in their space
+- The art panel holds about 140 columns by 42 rows, a longer line is cut and extra rows are dropped
 
 Screens drawn by `draw`, picked by `Game::state`:
 - Exploring and game over: The act's art, or Fable while the player is in her directory, or Astra while hunted
@@ -600,14 +609,16 @@ class Audio {
 public:
     void load();                     // after the window opens, every file in assets/audio that exists
     void unload();
-    void playMusic(const std::string& name);  // the same name keeps playing, a missing name is silence
+    void playMusic(const std::string& name);  // only asks for a track, update fades to it, a missing name fades to silence
     void takeSounds(Game& game);     // Game::sounds: effects play now, voice lines wait in voices
-    void update();                   // once a frame: feed the music, start the next voice line when the last ends
+    void update();                   // once a frame: fade and feed the music, start the next voice line when the last ends
     bool voiceBusy();                // a voice line is playing or waiting, the reveal waits for it
 private:
     HashTable<Sound> sounds;         // file name to loaded effect or voice line
     HashTable<Music> music;          // file name to music stream
-    std::string currentMusic;
+    std::string currentMusic;        // the track playing now
+    std::string nextMusic;           // the track asked for
+    float musicVolume;               // 0 to 1
     Queue<std::string> voices;       // voice lines waiting, so two never overlap
     std::string playingVoice;
 };
@@ -615,6 +626,8 @@ private:
 
 - Game logic never calls raylib, it only queues names in `Game::sounds`, so text mode and the demos stay silent
 - `main.cpp` picks the music for each screen: title, Act 1 to 3, reveal, final battle, ending
+- Fades: A new track fades the old one out over 1.5 seconds, then fades in over 1.5 seconds, the first track only fades in
+- Each file sits in the subfolder its name starts with: `music_` in `bgm/`, `sfx_` in `sfx/`, `fable_` in `fable/`, `astra_` in `astra/`
 
 
 ---

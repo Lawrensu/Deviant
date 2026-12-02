@@ -19,7 +19,8 @@ public:
     void load();
     void unload();
 
-    // Switch to this music, the same name keeps playing, a missing name is silence
+    // Ask for this music, the same name keeps playing, a missing name is silence
+    // The old track fades out first, then the new one fades in (see update)
     void playMusic(const std::string& name);
 
     // Take the game's queued sounds: effects play now, voice lines wait their turn
@@ -34,7 +35,9 @@ public:
 private:
     HashTable<Sound> sounds;      // file name without its extension to the loaded effect or voice line
     HashTable<Music> music;       // file name without its extension to the loaded music stream
-    std::string currentMusic;     // "" when silent
+    std::string currentMusic;     // the track playing now, "" when silent
+    std::string nextMusic;        // the track the game asked for, the music fades to it
+    float musicVolume;            // 0 to 1, falls to 0 before a switch and rises after
     Queue<std::string> voices;    // voice lines waiting, so two never overlap
     std::string playingVoice;     // "" when none
 

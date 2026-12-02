@@ -4,7 +4,7 @@
 
 const int MAX_ROWS = 80;
 
-// ASCII art made from an image, one string per row
+// ASCII art, either converted from an image or read from a hand-drawn text file, one string per row
 struct AsciiArt
 {
     int columns;
