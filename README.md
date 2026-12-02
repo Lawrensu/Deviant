@@ -9,6 +9,7 @@ A turn based puzzle strategy game where an AI agent (player) believes it is solv
 - Development conventions
 
 Related docs:
+- [Getting started](docs/getting_started.md): How to build, run and play the game
 - [Game functionality](docs/game_functionality.md): What the player can and cannot do, as use cases and flows
 - [Game architecture](docs/game_architecture.md): Classes, data structures and how each concept is implemented
 - [System design](docs/system_design.md): Tools and libraries, and how the parts fit together
