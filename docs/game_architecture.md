@@ -599,8 +599,10 @@ public:
     void unload();
     void takeMessages(Game& game);               // new lines from Game::messages into the log, long lines wrap
     void clearLog();                             // when a run starts from the title
+    void scrollLog(int lines);                   // positive goes back to older lines, clamped to the history
+    void startTransition(int act);               // fade in from black with a glitch, act 0 shows no title
     void beginFrame();                           // start drawing into the 1280 x 720 render texture
-    void endFrame();                             // scale the texture to the window and show it
+    void endFrame();                             // scale the texture to the window and show it, with the transition on top
     void drawTitle(const std::string& lastEnding, bool hasSave);
     void draw(const Game& game);                 // art panel, status bar, side panel, message log, input line, or the ending screen
     void drawSettings(const Settings& draft, int row, bool changed);  // the three rows of the draft, row is the selected one, changed shows the not applied note
@@ -610,7 +612,10 @@ private:
     Font textFont, monoFont, artFont;            // Geist, Geist Mono, Geist Mono small for the art
     AsciiConverter converter;
     AsciiArt titleArt, logoArt, gameOverArt, fableArt, astraArt, actArt[6], endingContainedArt, endingEscapedArt;
-    SinglyLinkedList<std::string> log;           // the last LOG_LINES messages, the oldest drops from the head
+    SinglyLinkedList<std::string> log;           // the last LOG_HISTORY (200) messages, the oldest drops from the head
+    int logScroll;                               // lines scrolled back, 0 is the newest, reset by a new line and clearLog
+    double transitionStart;                      // GetTime() when the transition began
+    int transitionAct;                           // the act named in the transition
     std::string fitSidePanel(const std::string& path);  // a long path keeps its end after "..."
     AsciiArt loadArt(const std::string& fileName, float maxWidth, float maxHeight);  // an image from assets/images, converted
     AsciiArt loadTextArt(const std::string& fileName);  // a text file from assets/art, cut to the art panel
@@ -637,6 +642,19 @@ Scaling:
 	- The scale is the smaller of window width / 1280 and window height / 720, so the picture is the largest 16:9 one that fits
 	- The picture is centred on a black background, the spare sides are black bars
 	- The texture is drawn flipped, since render textures are upside down, and filtered bilinearly
+
+Log scrolling:
+- The log keeps `LOG_HISTORY` lines, `drawLog` shows `LOG_LINES` of them
+- `drawLog` skips the first size - LOG_LINES - logScroll lines with the iterator, then draws the next 8
+- `main.cpp` reads the wheel (3 lines a notch) and PgUp, PgDn (8 lines) on the game screen and calls `scrollLog`
+- While `logScroll` is above 0, `drawControls` shows "Scrolled up  PgDn or wheel to return"
+
+Transition:
+- `startTransition` stores `GetTime()`, `main.cpp` calls it when a run starts from the title and when `game.act` changes during play (tracked in `shownAct`)
+- In `endFrame`, for `TRANSITION_SECONDS` (1.5) after the start, a black rectangle over the picture goes from opaque to clear
+- For the first `GLITCH_SECONDS` (0.4) the picture is drawn in 12 horizontal slices, each moved by a random sideways amount that shrinks to 0, with random flicker dimming
+- "ACT N" is drawn in the middle for the first second, fading out
+- Input is never blocked, the scissor keeps the glitch inside the scaled picture
 
 Screens drawn by `Renderer`, picked by `main.cpp`:
 - Settings (`drawSettings`): The dimmed title art, then Music volume and Sound effects volume as a bar of cells, and Display as `< name >`, the selected row is marked and bright, a yellow "Changes not applied. Enter applies them." line shows when `changed` is true

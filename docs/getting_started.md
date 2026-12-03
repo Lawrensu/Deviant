@@ -51,6 +51,8 @@ In the game:
 - Type a command and press Enter
 - `help` lists the commands
 - Views are free and do not use your turn
+- PgUp and PgDn, or the mouse wheel, scroll back through the last 200 message lines
+- A new message jumps back to the newest lines
 
 Core commands:
 - `ls`: List the directories and files here

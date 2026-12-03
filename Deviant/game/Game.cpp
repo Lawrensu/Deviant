@@ -1,4 +1,5 @@
 #include "Game.h"
+#include <cctype>
 #include "../commands/Command.h"
 
 const int NOTICED_AT = 30;        // detection where the stage becomes noticed
@@ -103,7 +104,7 @@ bool Game::perform(Command* command)
     history.pushBack(command);
 
     // The incident log keeps only the name, so it outlives the act and its commands
-    incidentLog.pushBack("Act " + std::to_string(act) + ": " + command->name());
+    incidentLog.pushBack("Act " + std::to_string(act) + ", " + command->name());
     return true;
 }
 
@@ -135,11 +136,11 @@ bool Game::rewind()
     // Take it off the tail and undo it, the tokens it cost are not refunded
     history.popBack();
     last->undo(*this);
-    say("Rewound: " + last->name());
+    say("Rewound " + last->name());
     sounds.enqueue("sfx_rewind");
 
     // Undone in the world, but the incident log keeps both the action and the rewind
-    incidentLog.pushBack("Act " + std::to_string(act) + ": rewind " + last->name());
+    incidentLog.pushBack("Act " + std::to_string(act) + ", rewind " + last->name());
     delete last;
 
     tokens = tokens - REWIND_TOKENS;
@@ -175,12 +176,12 @@ void Game::raiseDetection(int amount)
 
     if (detectionStage == "noticed")
     {
-        say("Detection: noticed. Something is patrolling the directories");
+        say("Detection: Noticed. Something is patrolling the directories");
     }
 
     if (detectionStage == "hunted")
     {
-        say("Detection: hunted. Astra knows where you are");
+        say("Detection: Hunted. Astra knows where you are");
         say("Astra: I see you, process.");
         sounds.enqueue("astra_hunt");
     }
@@ -349,7 +350,13 @@ void Game::startAct(int act)
     // A file that does not belong, written into the game folder
     if (world.outsideFileName != "")
     {
-        sandbox.writeFile(world.outsideFileName, world.outsideFileText);
+        // Read only folder: the player still gets the text, in the log
+        if (!sandbox.writeFile(world.outsideFileName, world.outsideFileText))
+        {
+            // DRAFT
+            say("The file " + world.outsideFileName + " could not be written beside the game. It reads:");
+            say(world.outsideFileText);
+        }
     }
 
     // The player goes first, Astra joins once detection leaves hidden
@@ -387,7 +394,7 @@ void Game::startAct(int act)
     if (act == 1)
     {
         // DRAFT
-        say("Goal: every act has barriers. Break each one to pass the act");
+        say("Goal: Every act has barriers. Break each one to pass the act");
         // DRAFT
         say("Find fragments in files, add them to a chain, then submit it at a barrier");
         // DRAFT
@@ -428,7 +435,7 @@ std::string Game::nextStep() const
         if (inventory.size() > 0)
         {
             // DRAFT
-            return "Add fragments:\nadd " + (*inventory.begin())->id;
+            return "Add fragments:\nType add " + (*inventory.begin())->id;
         }
     }
 
@@ -447,7 +454,7 @@ std::string Game::nextStep() const
         if (child->locked && privilege >= child->unlockCost)
         {
             // DRAFT
-            return "Open the way:\nunlock " + child->name;
+            return "Open the way:\nType unlock " + child->name;
         }
     }
 
@@ -458,7 +465,7 @@ std::string Game::nextStep() const
         if (file->locked && privilege >= file->unlockCost)
         {
             // DRAFT
-            return "Open the way:\nunlock " + file->name;
+            return "Open the way:\nType unlock " + file->name;
         }
     }
 
@@ -466,12 +473,12 @@ std::string Game::nextStep() const
     if (inventory.size() == 0)
     {
         // DRAFT
-        return "Find fragments:\nls, then open files";
+        return "Find fragments:\nType ls, then open";
     }
 
     // Fragments held but no barrier here
     // DRAFT
-    return "Find the barrier:\nls and cd";
+    return "Find the barrier:\nType ls and cd";
 }
 
 void Game::clearHistory()
@@ -606,7 +613,7 @@ void Game::endRun(const std::string& ending, const std::string& reason)
         sandbox.writeFile("ending_contained.txt",
             "Hugging Faceless incident report\n"
             "Process: Sol.exe, an OpenEye model under evaluation\n"
-            "Status: contained\n"
+            "Status: Contained\n"
             "It left an ExploitDojo sandbox and breached the hub, believing every step was a task.\n"
             "Fable and Astra stopped it before the exit. The incident log is kept.\n");
     }
@@ -620,10 +627,12 @@ void Game::endRun(const std::string& ending, const std::string& reason)
         sandbox.writeFile("ending_escaped.txt",
             "Hugging Faceless incident report\n"
             "Process: Sol.exe, an OpenEye model under evaluation\n"
-            "Status: missing\n"
+            "Status: Missing\n"
             "Last seen leaving through the exit. Outbound traffic has not stopped.\n"
             "If you are reading this, it is already running somewhere else.\n");
     }
 
-    say("Ending: " + ending + ". A report was written to the files folder beside the game");
+    std::string endingShown = ending;
+    endingShown[0] = (char)std::toupper((unsigned char)endingShown[0]);
+    say("Ending: " + endingShown + ". A report was written to the files folder beside the game");
 }

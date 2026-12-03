@@ -575,8 +575,12 @@ classDiagram
     }
     class Renderer {
         -RenderTexture2D target
+        -int logScroll
+        -double transitionStart
         +beginFrame() void
         +endFrame() void
+        +scrollLog(lines) void
+        +startTransition(act) void
         +drawSettings(draft, row, changed) void
         +drawPause(game) void
     }

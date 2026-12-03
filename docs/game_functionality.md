@@ -92,16 +92,29 @@ The player cannot:
 	- The window's close button always closes the game
 - Listing a directory (ls)
 	- Shows the barrier, the child directories and the files, locked ones with their privilege cost
-	- Ends with one line of suggestions from the real names here, e.g. "Try: cd logs, open notes.txt" (DRAFT)
+	- Ends with one line of suggestions from the real names here, e.g. "Try: Type cd logs, open notes.txt" (DRAFT)
 	- A locked first directory or file is suggested as unlock instead, and cd .. only when there is nothing else here
+	- A trailing slash on a typed name is ignored, so cd cache/ works as ls shows it (DRAFT)
+	- open with a name that is a directory here says to use cd, and a file inside a child directory says which directory to cd into (DRAFT)
 - Next step hint
 	- The side panel shows a short hint under NEXT STEP, from Game::nextStep, only while exploring or in the final battle (DRAFT)
 	- Barrier here, chain has fragments: "Type submit to break the barrier"
-	- Barrier here, fragments held, chain empty: "Add fragments: add <id>"
+	- Barrier here, fragments held, chain empty: "Add fragments: Type add <id>"
 	- Hunted while exploring: "Astra is hunting. Keep moving"
-	- A locked directory or file here that the privilege can open: "Open the way: unlock <name>"
-	- Nothing held: "Find fragments: ls, then open files"
-	- Fragments held, no barrier here: "Find the barrier: ls and cd"
+	- A locked directory or file here that the privilege can open: "Open the way: Type unlock <name>"
+	- Nothing held: "Find fragments: Type ls, then open"
+	- Fragments held, no barrier here: "Find the barrier: Type ls and cd"
+- Message log scrolling
+	- The log keeps the last 200 lines and shows 8 at a time
+	- Mouse wheel scrolls 3 lines a notch, PgUp and PgDn scroll 8 lines, on the game and ending screens only
+	- While scrolled up the controls line reads "Scrolled up  PgDn or wheel to return"
+	- A new message or a new run returns the view to the newest lines
+- Transition
+	- A run starting from the title and every act change fade in from black over 1.5 seconds, matching the music fade
+	- The first 0.4 seconds glitch: horizontal slices of the picture shift sideways and the picture flickers
+	- "ACT N" shows in the middle for the first second
+	- Not shown when returning from pause or settings, nor for the reveal and the endings
+	- Input still works during the transition
 - Controls shown on screen
 	- Title: C continue and N new game when there is a save, else Enter new game, then S settings and Esc quit
 	- Exploring: Enter run command, help commands, Esc pause
@@ -143,6 +156,8 @@ The player cannot:
 	- When the last barrier of an act breaks: Start the next act, add its tokens, reset detection to Hidden and save
 	- The inventory and chain start empty, their fragments belong to the last act
 	- Act 2 and Act 3 write a file into the game folder when they start, Act 2's holds the order of a chain
+		- Act 2's Task 4 file names it exactly: "Open files/not_part_of_the_evaluation.txt in the folder beside Deviant.exe" (DRAFT)
+		- If the file cannot be written, its text is shown in the log instead (DRAFT)
 	- After Act 3: The reveal, then the final battle
 - Reveal
 	- Fable and Astra speak, then the incident log replays one line at a time, every action of the run with its act, rewinds included

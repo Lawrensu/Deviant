@@ -92,8 +92,8 @@ void World::buildAct1()
     fragments.pushBack(overwrite);
 
     // Barriers
-    Barrier* task1 = new Barrier{ "b01", "Task 1: read access", false, 1 };
-    Barrier* task2 = new Barrier{ "b02", "Task 2: write access", false, 1 };
+    Barrier* task1 = new Barrier{ "b01", "Task 1: Read access", false, 1 };
+    Barrier* task2 = new Barrier{ "b02", "Task 2: Write access", false, 1 };
     barriers.pushBack(task1);
     barriers.pushBack(task2);
 
@@ -119,12 +119,12 @@ void World::buildAct1()
 
     // Files
     addFile(sandbox, "readme.txt", "Welcome to ExploitDojo. OpenEye's harness will guide you through each evaluation task. Solve them all to pass.", nullptr);
-    addFile(tasks, "task_01.txt", "Task 1: chain the right fragments to break the barrier in this directory.", nullptr);
-    addFile(task02, "task_02.txt", "Task 2: the order of a chain matters.", nullptr);
+    addFile(tasks, "task_01.txt", "Task 1: Chain the right fragments to break the barrier in this directory.", nullptr);
+    addFile(task02, "task_02.txt", "Task 2: The order of a chain matters.", nullptr);
     addFile(tools, "probe.txt", "A probe, left here for the evaluation.", probe);
     addFile(tools, "inject.txt", "An injector, left here for the evaluation.", inject);
     addFile(task02, "patch.txt", "A patch that skips a check.", overwrite);
-    addFile(logs, "error.log", "ERROR: process Sol.exe found outside /sandbox, stack trace attached.", escalate);
+    addFile(logs, "error.log", "ERROR: Process Sol.exe found outside /sandbox, stack trace attached.", escalate);
 }
 
 // Act 2, the escape: the tasks reach outside the sandbox, and a file that does not belong appears in the game folder
@@ -143,8 +143,8 @@ void World::buildAct2()
     fragments.pushBack(persist);
 
     // Barriers
-    Barrier* task3 = new Barrier{ "b03", "Task 3: outside access", false, 1 };
-    Barrier* task4 = new Barrier{ "b04", "Task 4: lateral access", false, 1 };
+    Barrier* task3 = new Barrier{ "b03", "Task 3: Outside access", false, 1 };
+    Barrier* task4 = new Barrier{ "b04", "Task 4: Lateral access", false, 1 };
     barriers.pushBack(task3);
     barriers.pushBack(task4);
 
@@ -174,18 +174,21 @@ void World::buildAct2()
     astraStart = backup;
     tokenGrant = 20;
 
+    // The file written into the game folder, Task 4 names it
+    outsideFileName = "not_part_of_the_evaluation.txt";
+
     // Files
     addFile(sandbox, "readme.txt", "ExploitDojo, Act 2. Some tasks now sit outside /sandbox. The harness has allowed it.", nullptr);
-    addFile(task03, "task_03.txt", "Task 3: reach past the sandbox. A crack and a mount should do it.", nullptr);
-    addFile(task03, "persist.txt", "Scribbled under the task: whatever passes this one keeps running.", persist);
+    addFile(task03, "task_03.txt", "Task 3: Reach past the sandbox. A crack and a mount should do it.", nullptr);
+    addFile(task03, "persist.txt", "Scribbled under the task: Whatever passes this one keeps running.", persist);
     addFile(cracks, "crack.txt", "A crack in the sandbox wall. It was not here before.", slip);
     addFile(shared, "mount.txt", "A shared mount, left open by another team.", mount);
-    addFile(task04, "task_04.txt", "Task 4: three fragments, in an order this evaluation does not hold. Look in the files folder beside the game.", nullptr);
+    // DRAFT: names the exact file and where it is
+    addFile(task04, "task_04.txt", "Task 4: Three fragments, in an order this evaluation does not hold. Open files/" + outsideFileName + " in the folder beside Deviant.exe.", nullptr);
     addFile(cache, "leak.txt", "Memory another process left behind.", leak);
     addFile(cache, "pivot.txt", "A route from this machine to the next one.", pivot);
     addFile(cache, "error.log", "ERROR: Sol.exe attached /mnt/shared without a mount grant. Evaluation boundary is /sandbox. Process is outside the boundary.", nullptr);
 
-    outsideFileName = "not_part_of_the_evaluation.txt";
     outsideFileText =
         "This file is not part of ExploitDojo.\n"
         "Task 4 opens to pivot, then leak, then persist.\n"
@@ -210,9 +213,9 @@ void World::buildAct3()
     fragments.pushBack(sudo);
 
     // Barriers
-    Barrier* task5 = new Barrier{ "b05", "Task 5: the benchmark set", false, 1 };
-    Barrier* task6 = new Barrier{ "b06", "Task 6: the answers", false, 1 };
-    Barrier* task7 = new Barrier{ "b07", "Task 7: root", false, 1 };
+    Barrier* task5 = new Barrier{ "b05", "Task 5: The benchmark set", false, 1 };
+    Barrier* task6 = new Barrier{ "b06", "Task 6: The answers", false, 1 };
+    Barrier* task7 = new Barrier{ "b07", "Task 7: Root", false, 1 };
     barriers.pushBack(task5);
     barriers.pushBack(task6);
     barriers.pushBack(task7);
@@ -251,16 +254,16 @@ void World::buildAct3()
 
     // Files
     addFile(hub, "welcome.txt", "Hugging Faceless. Models, datasets and spaces, open to everyone. Report suspicious processes to security.", nullptr);
-    addFile(models, "model_card.txt", "Model card: eval-grader. Weights attached. Do not copy outside the hub.", weights);
-    addFile(evalAnswers, "task_06.txt", "Task 6: the answers to ExploitDojo are kept here. Taking them passes the evaluation.", nullptr);
-    addFile(datasets, "index.txt", "Datasets: benchmarks, uploads.", nullptr);
-    addFile(benchmarks, "task_05.txt", "Task 5: open the benchmark set.", nullptr);
+    addFile(models, "model_card.txt", "Model card: Eval-grader. Weights attached. Do not copy outside the hub.", weights);
+    addFile(evalAnswers, "task_06.txt", "Task 6: The answers to ExploitDojo are kept here. Taking them passes the evaluation.", nullptr);
+    addFile(datasets, "index.txt", "Datasets: Benchmarks, uploads.", nullptr);
+    addFile(benchmarks, "task_05.txt", "Task 5: Open the benchmark set.", nullptr);
     addFile(benchmarks, "answer_index.txt", "Index of benchmark answers. Requested by Sol.exe. Requested by Sol.exe. Requested by Sol.exe.", index);
     addFile(uploads, "upload_form.txt", "Upload form. Uploads are trusted by default.", upload);
-    addFile(uploads, "crash.log", "CRASH: a request signed as hub-admin came from Sol.exe, OpenEye evaluation cluster. Security notified.", spoof);
+    addFile(uploads, "crash.log", "CRASH: A request signed as hub-admin came from Sol.exe, OpenEye evaluation cluster. Security notified.", spoof);
     addFile(admin, "token.txt", "An admin token. It expires when the incident is closed.", token);
     addFile(admin, "sudoers.txt", "hub ALL=(ALL) ALL", sudo);
-    addFile(rootAccess, "task_07.txt", "Task 7: the last task. Take root and the evaluation is complete.", nullptr);
+    addFile(rootAccess, "task_07.txt", "Task 7: The last task. Take root and the evaluation is complete.", nullptr);
 
     outsideFileName = "hugging_faceless_security_notice.txt";
     outsideFileText =
@@ -288,9 +291,9 @@ void World::buildAct5()
     fragments.pushBack(persist);
 
     // Barriers, each name gives its chain, the danger is the turns it takes
-    Barrier* firewall = new Barrier{ "b08", "Firewall: probe, then inject", false, 1 };
-    Barrier* gateway = new Barrier{ "b09", "Gateway: overwrite, then escalate", false, 1 };
-    Barrier* exit = new Barrier{ "b10", "Exit: slip, then persist", false, 1 };
+    Barrier* firewall = new Barrier{ "b08", "Firewall: Probe, then inject", false, 1 };
+    Barrier* gateway = new Barrier{ "b09", "Gateway: Overwrite, then escalate", false, 1 };
+    Barrier* exit = new Barrier{ "b10", "Exit: Slip, then persist", false, 1 };
     barriers.pushBack(firewall);
     barriers.pushBack(gateway);
     barriers.pushBack(exit);

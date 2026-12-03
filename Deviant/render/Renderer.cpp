@@ -31,6 +31,11 @@ const Color CONTROLS = { 150, 150, 150, 255 };
 const Color TEXT = { 200, 200, 200, 255 };
 const Color ART = { 170, 170, 170, 255 };
 
+const double TRANSITION_SECONDS = 1.5;   // the fade in, matches the music fade
+const double GLITCH_SECONDS = 0.4;   // the glitch at the start of the transition
+const double TRANSITION_TITLE_SECONDS = 1.0;   // "ACT N" shows this long
+const int GLITCH_BANDS = 12;   // horizontal slices of the picture
+const int GLITCH_MAX_OFFSET = 70;   // sideways shift of a slice at the start, in virtual pixels
 const int VOLUME_CELLS = 10;   // cells in a volume bar
 const float CONTROLS_SIZE = 18;   // the in-game controls line starts here
 const float CONTROLS_MIN_SIZE = 14;   // the in-game controls line shrinks to fit, but not below this
@@ -130,7 +135,7 @@ static std::string volumeBar(int volume)
     return bar + "] " + std::to_string(volume);
 }
 
-Renderer::Renderer() : target(), textFont(), monoFont(), artFont(), artCharWidth(6) {}
+Renderer::Renderer() : target(), textFont(), monoFont(), artFont(), artCharWidth(6), logScroll(0), transitionStart(-100), transitionAct(0) {}
 
 void Renderer::load()
 {
@@ -203,9 +208,102 @@ void Renderer::endFrame()
     // Render textures are upside down, so the source height is negative
     Rectangle source = { 0, 0, (float)VIRTUAL_WIDTH, -(float)VIRTUAL_HEIGHT };
     Rectangle destination = { left, top, width, height };
-    DrawTexturePro(target.texture, source, destination, Vector2{ 0, 0 }, 0, WHITE);
+    double elapsed = GetTime() - transitionStart;
 
+    if (elapsed >= TRANSITION_SECONDS)
+    {
+        DrawTexturePro(target.texture, source, destination, Vector2{ 0, 0 }, 0, WHITE);
+        EndDrawing();
+        return;
+    }
+
+    // Transition: nothing may leave the picture's area
+    BeginScissorMode((int)left, (int)top, (int)width, (int)height);
+
+    if (elapsed < GLITCH_SECONDS)
+    {
+        // Glitch: horizontal slices shifted sideways by random amounts, the shift shrinks over time
+        int maxOffset = (int)(GLITCH_MAX_OFFSET * (1.0 - elapsed / GLITCH_SECONDS));
+        float bandHeight = (float)VIRTUAL_HEIGHT / GLITCH_BANDS;
+
+        // Flicker: the whole picture dims now and then
+        unsigned char brightness = 255;
+
+        if (GetRandomValue(0, 2) == 0)
+        {
+            brightness = 120;
+        }
+
+        Color tint = { brightness, brightness, brightness, 255 };
+
+        for (int band = 0; band < GLITCH_BANDS; band++)
+        {
+            float shift = 0;
+
+            // About half of the slices move
+            if (GetRandomValue(0, 1) == 0)
+            {
+                shift = (float)GetRandomValue(-maxOffset, maxOffset);
+            }
+
+            float virtualY = band * bandHeight;
+            Rectangle slice = { 0, VIRTUAL_HEIGHT - virtualY - bandHeight, (float)VIRTUAL_WIDTH, -bandHeight };
+            Rectangle place = { left + shift * scale, top + virtualY * scale, width, bandHeight * scale };
+            DrawTexturePro(target.texture, slice, place, Vector2{ 0, 0 }, 0, tint);
+        }
+    }
+    else
+    {
+        DrawTexturePro(target.texture, source, destination, Vector2{ 0, 0 }, 0, WHITE);
+    }
+
+    // Fade in: black over the picture, from opaque to clear
+    float fade = 1.0f - (float)(elapsed / TRANSITION_SECONDS);
+    DrawRectangleRec(destination, Color{ 0, 0, 0, (unsigned char)(255 * fade) });
+
+    // "ACT N" in the middle, it fades out first
+    if (transitionAct > 0 && elapsed < TRANSITION_TITLE_SECONDS)
+    {
+        std::string title = "ACT " + std::to_string(transitionAct);
+        float size = 48 * scale;
+        Vector2 measured = MeasureTextEx(textFont, title.c_str(), size, 4);
+        float alpha = 1.0f - (float)(elapsed / TRANSITION_TITLE_SECONDS);
+        Vector2 position = { left + (width - measured.x) / 2, top + (height - measured.y) / 2 };
+
+        DrawTextEx(textFont, title.c_str(), position, size, 4, Color{ 220, 220, 220, (unsigned char)(255 * alpha) });
+    }
+
+    EndScissorMode();
     EndDrawing();
+}
+
+void Renderer::scrollLog(int lines)
+{
+    logScroll = logScroll + lines;
+
+    // The oldest view shows the first LOG_LINES lines
+    int most = log.size() - LOG_LINES;
+
+    if (most < 0)
+    {
+        most = 0;
+    }
+
+    if (logScroll > most)
+    {
+        logScroll = most;
+    }
+
+    if (logScroll < 0)
+    {
+        logScroll = 0;
+    }
+}
+
+void Renderer::startTransition(int act)
+{
+    transitionStart = GetTime();
+    transitionAct = act;
 }
 
 AsciiArt Renderer::loadArt(const std::string& fileName, float maxWidth, float maxHeight)
@@ -316,14 +414,19 @@ void Renderer::clearLog()
     {
         log.remove(*log.begin());
     }
+
+    logScroll = 0;
 }
 
 void Renderer::addLogLine(const std::string& line)
 {
     log.pushBack(line);
 
-    // Singly linked list: the oldest line is the head, drop it once the log is full
-    if (log.size() > LOG_LINES)
+    // A new message brings the view back to the newest lines
+    logScroll = 0;
+
+    // Singly linked list: the oldest line is the head, drop it once the history is full
+    if (log.size() > LOG_HISTORY)
     {
         log.remove(*log.begin());
     }
@@ -338,7 +441,15 @@ void Renderer::drawTitle(const std::string& lastEnding, bool hasSave)
     drawArt(logoArt, 190, 120, 900, 160, RAYWHITE);
 
     float y = 380;
-    drawText("Last ending: " + lastEnding, 540, y, DIM);
+    // The saved ending is lowercase, shown with a capital after the colon
+    std::string endingShown = lastEnding;
+
+    if (endingShown.size() > 0 && endingShown[0] >= 'a' && endingShown[0] <= 'z')
+    {
+        endingShown[0] = (char)(endingShown[0] - 'a' + 'A');
+    }
+
+    drawText("Last ending: " + endingShown, 540, y, DIM);
     y = y + 50;
 
     if (hasSave)
@@ -582,8 +693,16 @@ void Renderer::draw(const Game& game)
 
 // One line at the bottom of the side panel, level with the input line. The side panel
 // content ends well above it, and the log ends at LOG_Y + 8 lines = 658, above the input line
-void Renderer::drawControls(const std::string& text)
+void Renderer::drawControls(const std::string& controls)
 {
+    // While the log is scrolled back the line says how to return
+    std::string text = controls;
+
+    if (logScroll > 0)
+    {
+        text = "Scrolled up  PgDn or wheel to return";
+    }
+
     // Shrink the text until it fits the side panel's width
     float size = CONTROLS_SIZE;
 
@@ -798,11 +917,26 @@ void Renderer::drawLog()
 {
     float y = LOG_Y;
 
+    // The lines before the visible window are skipped
+    int skip = log.size() - LOG_LINES - logScroll;
+
+    if (skip < 0)
+    {
+        skip = 0;
+    }
+
+    int index = 0;
+
     // Iterator: the log oldest first
     for (const std::string& line : log)
     {
-        DrawTextEx(monoFont, line.c_str(), Vector2{ ART_X, y }, LOG_SIZE, 0, LOG_TEXT);
-        y = y + LOG_LINE_HEIGHT;
+        if (index >= skip && index < skip + LOG_LINES)
+        {
+            DrawTextEx(monoFont, line.c_str(), Vector2{ ART_X, y }, LOG_SIZE, 0, LOG_TEXT);
+            y = y + LOG_LINE_HEIGHT;
+        }
+
+        index++;
     }
 }
 

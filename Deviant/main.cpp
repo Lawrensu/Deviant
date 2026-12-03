@@ -12,6 +12,7 @@
 const int WINDOW_WIDTH = 1280;
 const int WINDOW_HEIGHT = 720;
 const double REVEAL_LINE_SECONDS = 0.4;   // the reveal shows one line at a time
+const int LOG_WHEEL_LINES = 3;   // log lines scrolled by one mouse wheel notch
 
 // True on the screen after either ending
 static bool isEnding(const std::string& state)
@@ -189,12 +190,14 @@ struct KeysThisFrame
     bool down;
     bool left;
     bool right;
+    bool pageUp;
+    bool pageDown;
 };
 
 // Read raylib's key queue once a frame, it keeps a press even when the key is released within the same frame
 static KeysThisFrame readKeys()
 {
-    KeysThisFrame keys = { false, IsKeyPressedRepeat(KEY_BACKSPACE), false, false, false, false, false, false, false, false, false, false };
+    KeysThisFrame keys = { false, IsKeyPressedRepeat(KEY_BACKSPACE), false, false, false, false, false, false, false, false, false, false, false, false };
     int pressed = GetKeyPressed();
 
     while (pressed > 0)
@@ -257,6 +260,16 @@ static KeysThisFrame readKeys()
         if (pressed == KEY_RIGHT)
         {
             keys.right = true;
+        }
+
+        if (pressed == KEY_PAGE_UP)
+        {
+            keys.pageUp = true;
+        }
+
+        if (pressed == KEY_PAGE_DOWN)
+        {
+            keys.pageDown = true;
         }
 
         pressed = GetKeyPressed();
@@ -541,6 +554,7 @@ static void runWindowGame()
     int settingsRow = 0;
     bool quit = false;
     double nextRevealLine = 0;
+    int shownAct = 0;   // the act the last transition was for
 
     // The close button, Q in the pause menu, Esc on the title or quit ends the loop
     while (!WindowShouldClose() && !quit)
@@ -610,6 +624,8 @@ static void runWindowGame()
             if (start)
             {
                 renderer.clearLog();
+                renderer.startTransition(game.act);
+                shownAct = game.act;
                 screen = "game";
             }
 
@@ -667,6 +683,24 @@ static void runWindowGame()
             continue;
         }
 
+        // Scroll back through the log: wheel 3 lines a notch, Page Up and Page Down a screen
+        int scroll = (int)(GetMouseWheelMove() * LOG_WHEEL_LINES);
+
+        if (keys.pageUp)
+        {
+            scroll = scroll + LOG_LINES;
+        }
+
+        if (keys.pageDown)
+        {
+            scroll = scroll - LOG_LINES;
+        }
+
+        if (scroll != 0)
+        {
+            renderer.scrollLog(scroll);
+        }
+
         if (game.state == "game_over")
         {
             // The save holds the start of the act, reload it
@@ -705,6 +739,16 @@ static void runWindowGame()
             }
 
             game.update();
+        }
+
+        // A new act starts a transition, the reveal and the endings are not acts
+        if (screen == "game" && game.act != shownAct)
+        {
+            if (game.state != "reveal" && game.state != "title" && !isEnding(game.state))
+            {
+                renderer.startTransition(game.act);
+                shownAct = game.act;
+            }
         }
 
         audio.playMusic(musicFor(game, screen == "title"));

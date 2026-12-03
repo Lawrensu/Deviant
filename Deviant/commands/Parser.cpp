@@ -2,6 +2,17 @@
 #include "Commands.h"
 #include "../game/Game.h"
 
+// ls shows directories as name/, so a typed trailing slash is dropped
+static std::string withoutSlash(const std::string& name)
+{
+    if (name.size() > 1 && name.back() == '/')
+    {
+        return name.substr(0, name.size() - 1);
+    }
+
+    return name;
+}
+
 Command* Parser::parse(const std::string& input, Game& game)
 {
     // Split into a verb and an argument at the first space, e.g. "cd logs"
@@ -12,7 +23,7 @@ Command* Parser::parse(const std::string& input, Game& game)
     if (space != std::string::npos)
     {
         verb = input.substr(0, space);
-        argument = input.substr(space + 1);
+        argument = withoutSlash(input.substr(space + 1));
     }
 
     // Views: free, not recorded, still the player's turn
@@ -77,7 +88,7 @@ Command* Parser::parse(const std::string& input, Game& game)
         return parseSubmit(game);
     }
 
-    game.say("Unknown command: " + input + ". Type help for the list");
+    game.say("Unknown command '" + input + "'. Type help for the list");
     return nullptr;
 }
 
@@ -133,6 +144,27 @@ Command* Parser::parseOpen(const std::string& argument, Game& game)
     if (file == nullptr)
     {
         game.say("No file named " + argument + " here");
+
+        // The name may belong to a directory here, or to a file inside one
+        if (findChild(game.player.location, argument) != nullptr)
+        {
+            // DRAFT
+            game.say(argument + " is a directory, use cd " + argument);
+            return nullptr;
+        }
+
+        for (int i = 0; i < game.player.location->childCount; i++)
+        {
+            Directory* child = game.player.location->children[i];
+
+            if (findFile(child, argument) != nullptr)
+            {
+                // DRAFT
+                game.say(argument + " is inside " + child->name + "/, use cd " + child->name);
+                return nullptr;
+            }
+        }
+
         return nullptr;
     }
 
@@ -373,7 +405,7 @@ void Parser::suggestMoves(Game& game)
     if (line != "")
     {
         // DRAFT
-        game.say("Try: " + line);
+        game.say("Try: Type " + line);
     }
 }
 
@@ -427,10 +459,10 @@ void Parser::showStatus(Game& game)
 
 void Parser::showHelp(Game& game)
 {
-    game.say("Views, free:   ls, inventory, chain, status, help");
-    game.say("Actions:       cd <directory>, cd .., open <file>, unlock <name>");
-    game.say("Chain:         add <fragment>, remove, submit");
-    game.say("Other:         rewind, quit");
+    game.say("Free views     ls, inventory, chain, status, help");
+    game.say("Actions        cd <directory>, cd .., open <file>, unlock <name>");
+    game.say("Chain          add <fragment>, remove, submit");
+    game.say("Other          rewind, quit");
 }
 
 Directory* Parser::findChild(Directory* directory, const std::string& name)
