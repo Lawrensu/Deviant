@@ -126,7 +126,7 @@ classDiagram
         +int waitTurns
         -mt19937 random
         +takeTurn(game) bool
-        -randomNeighbour(from, avoid) Directory*
+        -randomNeighbour(from, avoid) Directory#42;
     }
 
     Process <|-- Player
@@ -178,7 +178,7 @@ classDiagram
         -int bucketCount
         -int count
         +insert(key, value) void
-        +find(key) V*
+        +find(key) V#42;
         +remove(key) bool
         +clear() void
         +loadFactor() double
@@ -411,8 +411,8 @@ classDiagram
 classDiagram
     class DirectoryTree {
         +Directory* root
-        +find(path) Directory*
-        +nextStepToward(from, to) Directory*
+        +find(path) Directory#42;
+        +nextStepToward(from, to) Directory#42;
         +begin() PreorderIterator
         +end() PreorderIterator
     }
@@ -463,7 +463,7 @@ classDiagram
         +last() DoublyLinkedListIterator
     }
     class DirectoryTree {
-        +find(path) Directory*
+        +find(path) Directory#42;
         +begin() PreorderIterator
         +end() PreorderIterator
     }
@@ -482,7 +482,7 @@ classDiagram
     }
     class PreorderIterator {
         -Stack~Directory*~ toVisit
-        +operator*() Directory*
+        +operator*() Directory#42;
         +operator++() PreorderIterator
         +operator!=(other) bool
     }
@@ -531,7 +531,7 @@ classDiagram
     }
     class AddFragmentCommand {
         -Fragment* fragment
-        +getFragment() Fragment*
+        +getFragment() Fragment#42;
     }
     class RemoveFragmentCommand {
         -Fragment* fragment
@@ -542,7 +542,7 @@ classDiagram
         +canUndo() bool
     }
     class Parser {
-        +parse(input, game) Command*
+        +parse(input, game) Command#42;
     }
     class Game {
         +DoublyLinkedList~Command*~ history
