@@ -319,6 +319,62 @@ void Parser::showDirectory(Game& game)
             game.say("  " + file->name);
         }
     }
+
+    suggestMoves(game);
+}
+
+// One line of suggestions from the real names in this directory
+void Parser::suggestMoves(Game& game)
+{
+    Directory* here = game.player.location;
+    std::string line = "";
+
+    // First directory: cd when open, unlock when locked
+    if (here->childCount > 0)
+    {
+        Directory* child = here->children[0];
+
+        if (child->locked)
+        {
+            line = "unlock " + child->name;
+        }
+        else
+        {
+            line = "cd " + child->name;
+        }
+    }
+
+    // First file, same rule
+    if (here->fileCount > 0)
+    {
+        File* file = here->files[0];
+
+        if (line != "")
+        {
+            line = line + ", ";
+        }
+
+        if (file->locked)
+        {
+            line = line + "unlock " + file->name;
+        }
+        else
+        {
+            line = line + "open " + file->name;
+        }
+    }
+
+    // Nothing else here: the only way is back
+    if (line == "" && here->parent != nullptr)
+    {
+        line = "cd ..";
+    }
+
+    if (line != "")
+    {
+        // DRAFT
+        game.say("Try: " + line);
+    }
 }
 
 void Parser::showInventory(Game& game)

@@ -9,7 +9,7 @@
 
 class Game;
 
-const int LOG_LINES = 10;   // message lines kept and shown
+const int LOG_LINES = 8;   // message lines kept and shown
 
 // Draws every screen in the raylib window: art panel, status bar, side panel, message log, input line
 class Renderer
@@ -35,7 +35,7 @@ public:
 
     void drawTitle(const std::string& lastEnding, bool hasSave);
     void draw(const Game& game);
-    void drawSettings(const Settings& settings, int row);   // row 0 to 2 is the selected line
+    void drawSettings(const Settings& draft, int row, bool changed);   // row 0 to 2 is the selected line, changed shows the not applied note
     void drawPause(const Game& game);
 
 private:

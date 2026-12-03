@@ -603,7 +603,7 @@ public:
     void endFrame();                             // scale the texture to the window and show it
     void drawTitle(const std::string& lastEnding, bool hasSave);
     void draw(const Game& game);                 // art panel, status bar, side panel, message log, input line, or the ending screen
-    void drawSettings(const Settings& settings, int row);  // the three rows, row is the selected one
+    void drawSettings(const Settings& draft, int row, bool changed);  // the three rows of the draft, row is the selected one, changed shows the not applied note
     void drawPause(const Game& game);            // the game darkened, a box with the save note and the options
 private:
     RenderTexture2D target;                      // the 1280 x 720 picture before it is scaled
@@ -614,7 +614,7 @@ private:
     std::string fitSidePanel(const std::string& path);  // a long path keeps its end after "..."
     AsciiArt loadArt(const std::string& fileName, float maxWidth, float maxHeight);  // an image from assets/images, converted
     AsciiArt loadTextArt(const std::string& fileName);  // a text file from assets/art, cut to the art panel
-    void drawControls(const std::string& text);  // one dim line level with the input line, shrinks to fit the side panel
+    void drawControls(const std::string& text);  // one line level with the input line, shrinks to fit the side panel
     std::string pauseSaveNote(const Game& game); // what the save holds, by the game's state
 };
 ```
@@ -639,7 +639,7 @@ Scaling:
 	- The texture is drawn flipped, since render textures are upside down, and filtered bilinearly
 
 Screens drawn by `Renderer`, picked by `main.cpp`:
-- Settings (`drawSettings`): The dimmed title art, then Music volume and Sound effects volume as a bar of cells, and Display as `< name >`, the selected row is marked and bright
+- Settings (`drawSettings`): The dimmed title art, then Music volume and Sound effects volume as a bar of cells, and Display as `< name >`, the selected row is marked and bright, a yellow "Changes not applied. Enter applies them." line shows when `changed` is true
 - Pause (`drawPause`): `draw` for the game underneath, a dark overlay, then a box with PAUSED, the note from `pauseSaveNote` and the four options
 - `pauseSaveNote` text by state:
 	- Reveal: "The reveal is not saved. Continue starts again at the start of Act 3."
@@ -652,7 +652,7 @@ Screens drawn by `Renderer`, picked by `main.cpp`:
 	- Game over: Enter reload, Esc pause
 	- Reveal: Esc pause
 	- Ending: Enter title, Esc pause
-	- Settings: Up Down select, Left Right change, Esc back
+	- Settings: Up Down select, Left Right change, Enter apply, Esc back
 	- Pause: Esc Resume, S Settings, M Main menu, Q Quit game
 
 
@@ -696,13 +696,16 @@ The window game (`runWindowGame`) is a loop over four screens held in one string
 - `"paused"`: Turns, Astra and the reveal do not run, the music keeps playing
 	- Esc resumes, the reveal's next line waits a full line (0.4 seconds)
 	- S opens the settings, M goes to the title after reading the save again, Q quits
-- `"settings"`: `settingsBack` holds the screen it returns to, `settingsRow` the selected row, Esc or Enter go back
+- `"settings"`: `settingsBack` holds the screen it returns to, `settingsRow` the selected row, Esc goes back
+	- Opening the settings copies `settings` into `draft`, the screen edits and draws `draft`
 
 Setup and helpers:
 - `SetExitKey(KEY_NULL)`: Esc no longer closes the window, the close button, Q in the pause menu and Esc on the title end the loop
 - At start up: `Settings::load`, `applyDisplay`, then `Audio::setVolumes` after the audio loads
 - `applyDisplay`: Fullscreen sizes the window to the monitor and toggles fullscreen, a windowed mode leaves fullscreen, sets the size and centres the window
-- `updateSettings`: Up and Down move the row, Left and Right step a volume by `VOLUME_STEP` (kept from 0 to 100) or move the display mode (wraps around), then `Audio::setVolumes` and `Settings::write`
+- `updateSettings`: Up and Down move the row, Left and Right step a volume of `draft` by `VOLUME_STEP` (kept from 0 to 100) or move its display mode (wraps around), nothing is applied yet
+	- Enter: `settings = draft`, `applyDisplay` only when the display mode changed, then `Audio::setVolumes` and `Settings::write`, the screen stays open
+	- Esc: Leave and drop the draft, `settingsChanged` compares the two for the not applied note
 - Every screen draws between `Renderer::beginFrame` and `Renderer::endFrame`
 
 
@@ -747,7 +750,7 @@ sound_volume=80
 display_mode=0
 ```
 
-- Written after every change in the settings, separate from the save, so a new game, a reload or an ending does not touch it
+- Written when Enter applies the settings, separate from the save, so a new game, a reload or an ending does not touch it
 - `music_volume` and `sound_volume`: 0 to 100, `display_mode`: 0 to 3 (0 is 1280 x 720, 1 is 1600 x 900, 2 is 1920 x 1080, 3 is fullscreen)
 - Missing file, unknown key, or a value that is not a whole number in range: The default is kept (70, 80, 0)
 - Locked or read only file: The game goes on, the change lasts until the game closes

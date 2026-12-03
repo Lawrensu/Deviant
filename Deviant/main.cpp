@@ -418,8 +418,17 @@ static int stepVolume(int volume, int change)
     return volume;
 }
 
-// The settings screen: Up and Down pick a row, Left and Right change it at once, true when the player leaves
-static bool updateSettings(Settings& settings, int& row, Audio& audio, const KeysThisFrame& keys)
+// True when the draft differs from the applied settings
+static bool settingsChanged(const Settings& draft, const Settings& settings)
+{
+    return draft.musicVolume != settings.musicVolume
+        || draft.soundVolume != settings.soundVolume
+        || draft.displayMode != settings.displayMode;
+}
+
+// The settings screen: Up and Down pick a row, Left and Right change the draft, Enter applies and saves it,
+// Esc leaves and drops what was not applied. True when the player leaves
+static bool updateSettings(Settings& settings, Settings& draft, int& row, Audio& audio, const KeysThisFrame& keys)
 {
     const int ROWS = 3;   // music, sound effects, display
 
@@ -455,16 +464,28 @@ static bool updateSettings(Settings& settings, int& row, Audio& audio, const Key
     {
         if (row == 0)
         {
-            settings.musicVolume = stepVolume(settings.musicVolume, change);
+            draft.musicVolume = stepVolume(draft.musicVolume, change);
         }
         else if (row == 1)
         {
-            settings.soundVolume = stepVolume(settings.soundVolume, change);
+            draft.soundVolume = stepVolume(draft.soundVolume, change);
         }
         else
         {
             // The display modes wrap around
-            settings.displayMode = (settings.displayMode + change + DISPLAY_MODES) % DISPLAY_MODES;
+            draft.displayMode = (draft.displayMode + change + DISPLAY_MODES) % DISPLAY_MODES;
+        }
+    }
+
+    // Enter applies the draft, the display only changes when its mode did
+    if (keys.enter)
+    {
+        bool displayChanged = draft.displayMode != settings.displayMode;
+
+        settings = draft;
+
+        if (displayChanged)
+        {
             applyDisplay(settings);
         }
 
@@ -472,7 +493,7 @@ static bool updateSettings(Settings& settings, int& row, Audio& audio, const Key
         settings.write();
     }
 
-    if (keys.escape || keys.enter)
+    if (keys.escape)
     {
         return true;
     }
@@ -502,6 +523,7 @@ static void runWindowGame()
 
     // A missing settings file keeps the defaults
     Settings settings;
+    Settings draft;   // what the settings screen edits until Enter applies it
     settings.load();
     applyDisplay(settings);
 
@@ -529,7 +551,7 @@ static void runWindowGame()
         {
             dropTyping();
 
-            if (updateSettings(settings, settingsRow, audio, keys))
+            if (updateSettings(settings, draft, settingsRow, audio, keys))
             {
                 screen = settingsBack;
             }
@@ -538,7 +560,7 @@ static void runWindowGame()
             audio.update();
 
             renderer.beginFrame();
-            renderer.drawSettings(settings, settingsRow);
+            renderer.drawSettings(draft, settingsRow, settingsChanged(draft, settings));
             renderer.endFrame();
             continue;
         }
@@ -574,6 +596,7 @@ static void runWindowGame()
             if (keys.s)
             {
                 settingsBack = "title";
+                draft = settings;
                 settingsRow = 0;
                 screen = "settings";
             }
@@ -613,6 +636,7 @@ static void runWindowGame()
             else if (keys.s)
             {
                 settingsBack = "paused";
+                draft = settings;
                 settingsRow = 0;
                 screen = "settings";
             }

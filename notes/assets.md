@@ -116,6 +116,7 @@ Background music, looped:
 
 Sound effects:
 - `sfx_key.wav`: A key typed on the input line
+  - One keystroke cut from a longer typing recording, about 105 ms, so each key press sounds distinct
 - `sfx_move.wav`: Moving between directories
 - `sfx_fragment.wav`: Taking a fragment from a file
 - `sfx_barrier_break.wav`: A chain breaks a barrier

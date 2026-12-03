@@ -82,6 +82,9 @@ public:
     // Add a line for the player
     void say(const std::string& text);
 
+    // A short hint for what to do next, up to 2 lines, empty when there is none
+    std::string nextStep() const;
+
 private:
     DoublyLinkedList<std::string>::Iterator revealAt;   // the next incident log entry the reveal shows
     int revealStep;                                     // how far the reveal has got, its lines are shown one per update

@@ -90,16 +90,29 @@ The player cannot:
 	- Every screen is drawn at 1280 x 720 and scaled to fit the window, keeping 16:9 with black bars, so the layout is the same at every size
 	- Esc does not close the window, it pauses (see Pause), on the title it quits
 	- The window's close button always closes the game
+- Listing a directory (ls)
+	- Shows the barrier, the child directories and the files, locked ones with their privilege cost
+	- Ends with one line of suggestions from the real names here, e.g. "Try: cd logs, open notes.txt" (DRAFT)
+	- A locked first directory or file is suggested as unlock instead, and cd .. only when there is nothing else here
+- Next step hint
+	- The side panel shows a short hint under NEXT STEP, from Game::nextStep, only while exploring or in the final battle (DRAFT)
+	- Barrier here, chain has fragments: "Type submit to break the barrier"
+	- Barrier here, fragments held, chain empty: "Add fragments: add <id>"
+	- Hunted while exploring: "Astra is hunting. Keep moving"
+	- A locked directory or file here that the privilege can open: "Open the way: unlock <name>"
+	- Nothing held: "Find fragments: ls, then open files"
+	- Fragments held, no barrier here: "Find the barrier: ls and cd"
 - Controls shown on screen
 	- Title: C continue and N new game when there is a save, else Enter new game, then S settings and Esc quit
 	- Exploring: Enter run command, help commands, Esc pause
 	- Game over: Enter reload, Esc pause
 	- Reveal: Esc pause
 	- Ending: Enter title, Esc pause
-	- Settings: Up Down select, Left Right change, Esc back
+	- Settings: Up Down select, Left Right change, Enter apply, Esc back
 	- Pause: Esc resume, S settings, M main menu, Q quit game
 - New game
 	- Start Act 1 at the root directory, with the starting tokens and privilege, at Hidden
+	- Act 1 only: Three briefing lines say the goal (break the barriers with a chain of fragments), what every action costs, and to start with ls (DRAFT)
 	- Create the save file, the last ending and the reload count carry over from the last run
 - Continue
 	- Load the save file, the saved act starts from its start
@@ -145,7 +158,7 @@ The player cannot:
 	- Turns, Astra and the reveal stop, the music keeps playing
 	- The menu shows a note on what is saved, then the options
 		- Esc: Resume, the reveal waits a full line before its next one
-		- S: Open the settings, Esc or Enter there returns to the pause menu
+		- S: Open the settings, Esc there returns to the pause menu
 		- M: Return to the main menu, the title reads the save again, so Continue starts the saved act from its start
 		- Q: Quit the game, the save keeps the start of the current act
 	- The save note depends on the screen
@@ -154,12 +167,14 @@ The player cannot:
 		- Ending: "The ending is saved. The next run starts at Act 1."
 		- Exploring and final battle: "Your save holds the start of Act N. Leaving now loses everything since then."
 - Settings
-	- Opened from the title (S) or from the pause menu (S), Esc or Enter returns to the screen it was opened from
-	- Up and Down pick a row, Left and Right change it at once
+	- Opened from the title (S) or from the pause menu (S), Esc returns to the screen it was opened from
+	- Up and Down pick a row, Left and Right change a draft copy, nothing applies yet
 		- Music volume: 0 to 100 in steps of 10
 		- Sound effects volume: 0 to 100 in steps of 10, voice lines follow it
 		- Display: Windowed 1280 x 720, Windowed 1600 x 900, Windowed 1920 x 1080 or Fullscreen, Left and Right wrap around
-	- Every change applies at once and is written to `save/settings.cfg`
+	- Enter applies the draft and writes it to `save/settings.cfg`, the screen stays open
+	- A warm line shows "Changes not applied. Enter applies them." while the draft differs from the applied settings
+	- Esc leaves and drops any change that was not applied
 	- The settings belong to the player, not the run: A new game, a reload or an ending leaves them as they are
 	- A missing file, a missing key or a bad value keeps the default: Music 70, sound effects 80, Windowed 1280 x 720
 	- If the file cannot be written: The game goes on, the change lasts until the game closes

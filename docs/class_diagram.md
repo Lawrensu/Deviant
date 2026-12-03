@@ -375,6 +375,7 @@ classDiagram
         +update() void
         +startAct(act) void
         +say(text) void
+        +nextStep() string
     }
     class Audio {
         -Queue~string~ voices
@@ -576,7 +577,7 @@ classDiagram
         -RenderTexture2D target
         +beginFrame() void
         +endFrame() void
-        +drawSettings(settings, row) void
+        +drawSettings(draft, row, changed) void
         +drawPause(game) void
     }
     class Audio {
@@ -592,7 +593,7 @@ classDiagram
     Settings ..> Sandbox : gameFolder
     Renderer --> Settings : draws
     Renderer --> Game : draws the game under the pause
-    main *-- Settings : load, change and write
+    main *-- Settings : load, edit a draft, apply and write
     main --> Renderer : beginFrame, draw, endFrame
     main --> Audio : setVolumes
     main --> Game : unaware of pause and settings

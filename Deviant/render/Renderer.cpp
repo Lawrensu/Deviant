@@ -15,21 +15,25 @@ const float ART_HEIGHT = 420;
 const float SIDE_X = 880;
 const float SIDE_WIDTH = 384;   // to the window's right edge, less a margin
 const float LOG_Y = 482;
-const float LOG_LINE_HEIGHT = 18;
+const float LOG_LINE_HEIGHT = 22;
 const float INPUT_Y = 676;
 
 const float TEXT_SIZE = 20;
-const float MONO_SIZE = 16;
+const float LOG_SIZE = 18;   // message log, input line and volume bars
 const float ART_SIZE = 10;
-const int LOG_COLUMNS = 128;   // longer messages wrap onto the next line
+const int LOG_COLUMNS = 115;   // longer messages wrap onto the next line, 115 x 10.8 px fits ART_X to 1264
 
 const Color BACKGROUND = { 8, 8, 8, 255 };
 const Color DIM = { 90, 90, 90, 255 };
+const Color LOG_DIM = { 130, 130, 130, 255 };   // input line while the defenders take turns
+const Color LOG_TEXT = { 225, 225, 225, 255 };   // log and input line
+const Color CONTROLS = { 150, 150, 150, 255 };
 const Color TEXT = { 200, 200, 200, 255 };
 const Color ART = { 170, 170, 170, 255 };
 
 const int VOLUME_CELLS = 10;   // cells in a volume bar
-const float CONTROLS_MIN_SIZE = 12;   // the in-game controls line shrinks to fit, but not below this
+const float CONTROLS_SIZE = 18;   // the in-game controls line starts here
+const float CONTROLS_MIN_SIZE = 14;   // the in-game controls line shrinks to fit, but not below this
 
 // The full path of a file in the assets folder beside the executable
 static std::string assetPath(const std::string& folder, const std::string& fileName)
@@ -139,7 +143,7 @@ void Renderer::load()
     std::string mono = assetPath("fonts", "GeistMono-Regular.ttf");
 
     textFont = LoadFontEx(text.c_str(), (int)TEXT_SIZE, nullptr, 0);
-    monoFont = LoadFontEx(mono.c_str(), (int)MONO_SIZE, nullptr, 0);
+    monoFont = LoadFontEx(mono.c_str(), (int)LOG_SIZE, nullptr, 0);
     artFont = LoadFontEx(mono.c_str(), (int)ART_SIZE, nullptr, 0);
 
     artCharWidth = MeasureTextEx(artFont, "M", ART_SIZE, 0).x;
@@ -353,7 +357,7 @@ void Renderer::drawTitle(const std::string& lastEnding, bool hasSave)
     drawText("Esc   Quit", 540, y + 32, DIM);
 }
 
-void Renderer::drawSettings(const Settings& settings, int row)
+void Renderer::drawSettings(const Settings& draft, int row, bool changed)
 {
     ClearBackground(BACKGROUND);
 
@@ -369,9 +373,9 @@ void Renderer::drawSettings(const Settings& settings, int row)
 
     std::string labels[3] = { "Music volume", "Sound effects volume", "Display" };
     std::string values[3] = {
-        volumeBar(settings.musicVolume),
-        volumeBar(settings.soundVolume),
-        "< " + Settings::displayName(settings.displayMode) + " >"
+        volumeBar(draft.musicVolume),
+        volumeBar(draft.soundVolume),
+        "< " + Settings::displayName(draft.displayMode) + " >"
     };
 
     for (int i = 0; i < 3; i++)
@@ -391,7 +395,7 @@ void Renderer::drawSettings(const Settings& settings, int row)
         // The bars use the mono font so the cells line up
         if (i < 2)
         {
-            DrawTextEx(monoFont, values[i].c_str(), Vector2{ valueX, y + 2 }, MONO_SIZE, 0, color);
+            DrawTextEx(monoFont, values[i].c_str(), Vector2{ valueX, y + 2 }, LOG_SIZE, 0, color);
         }
         else
         {
@@ -401,7 +405,13 @@ void Renderer::drawSettings(const Settings& settings, int row)
         y = y + 48;
     }
 
-    drawText("Up Down  select     Left Right  change     Esc  back", labelX - 24, 600, DIM);
+    // Warm note while the draft differs from the applied settings
+    if (changed)
+    {
+        drawText("Changes not applied. Enter applies them.", labelX - 24, 540, Color{ 230, 190, 60, 255 });
+    }
+
+    drawText("Up Down  select     Left Right  change     Enter  apply     Esc  back", labelX - 24, 600, DIM);
 }
 
 std::string Renderer::pauseSaveNote(const Game& game)
@@ -544,11 +554,11 @@ void Renderer::draw(const Game& game)
 
     if (game.state == "game_over")
     {
-        DrawTextEx(monoFont, "Press Enter to reload", Vector2{ ART_X, INPUT_Y }, MONO_SIZE, 0, Color{ 220, 90, 90, 255 });
+        DrawTextEx(monoFont, "Press Enter to reload", Vector2{ ART_X, INPUT_Y }, LOG_SIZE, 0, Color{ 235, 100, 100, 255 });
     }
     else if (game.state == "reveal")
     {
-        DrawTextEx(monoFont, "The incident log is replaying", Vector2{ ART_X, INPUT_Y }, MONO_SIZE, 0, DIM);
+        DrawTextEx(monoFont, "The incident log is replaying", Vector2{ ART_X, INPUT_Y }, LOG_SIZE, 0, LOG_DIM);
     }
     else
     {
@@ -570,12 +580,12 @@ void Renderer::draw(const Game& game)
     }
 }
 
-// One dim line at the bottom of the side panel, level with the input line. The side panel
-// content ends well above it, and the log ends at LOG_Y + 10 lines = 662, above the input line
+// One line at the bottom of the side panel, level with the input line. The side panel
+// content ends well above it, and the log ends at LOG_Y + 8 lines = 658, above the input line
 void Renderer::drawControls(const std::string& text)
 {
     // Shrink the text until it fits the side panel's width
-    float size = MONO_SIZE;
+    float size = CONTROLS_SIZE;
 
     while (size > CONTROLS_MIN_SIZE && MeasureTextEx(textFont, text.c_str(), size, 0).x > SIDE_WIDTH)
     {
@@ -583,9 +593,9 @@ void Renderer::drawControls(const std::string& text)
     }
 
     Vector2 measured = MeasureTextEx(textFont, text.c_str(), size, 0);
-    float y = INPUT_Y + (MONO_SIZE - measured.y) / 2;
+    float y = INPUT_Y + (LOG_SIZE - measured.y) / 2;
 
-    DrawTextEx(textFont, text.c_str(), Vector2{ SIDE_X, y }, size, 0, DIM);
+    DrawTextEx(textFont, text.c_str(), Vector2{ SIDE_X, y }, size, 0, CONTROLS);
 }
 
 void Renderer::drawEnding(const Game& game)
@@ -693,6 +703,33 @@ void Renderer::drawSidePanel(const Game& game)
         return;
     }
 
+    // What to do next, one or two lines, empty when there is no hint
+    std::string hint = game.nextStep();
+
+    if (hint != "")
+    {
+        drawText("NEXT STEP", SIDE_X, y, DIM);
+        y = y + 24;
+
+        size_t start = 0;
+
+        while (start <= hint.size())
+        {
+            size_t end = hint.find('\n', start);
+
+            if (end == std::string::npos)
+            {
+                end = hint.size();
+            }
+
+            drawText(hint.substr(start, end - start), SIDE_X, y, Color{ 230, 190, 60, 255 });
+            y = y + 24;
+            start = end + 1;
+        }
+
+        y = y + 16;
+    }
+
     if (game.player.location != nullptr)
     {
         drawText("LOCATION", SIDE_X, y, DIM);
@@ -764,7 +801,7 @@ void Renderer::drawLog()
     // Iterator: the log oldest first
     for (const std::string& line : log)
     {
-        DrawTextEx(monoFont, line.c_str(), Vector2{ ART_X, y }, MONO_SIZE, 0, TEXT);
+        DrawTextEx(monoFont, line.c_str(), Vector2{ ART_X, y }, LOG_SIZE, 0, LOG_TEXT);
         y = y + LOG_LINE_HEIGHT;
     }
 }
@@ -780,15 +817,15 @@ void Renderer::drawInput(const Game& game)
     }
 
     // Dim while the defenders take their turns
-    Color color = DIM;
+    Color color = LOG_DIM;
 
     if (!game.turns.isEmpty())
     {
         if (game.turns.front() == &game.player)
         {
-            color = TEXT;
+            color = LOG_TEXT;
         }
     }
 
-    DrawTextEx(monoFont, line.c_str(), Vector2{ ART_X, INPUT_Y }, MONO_SIZE, 0, color);
+    DrawTextEx(monoFont, line.c_str(), Vector2{ ART_X, INPUT_Y }, LOG_SIZE, 0, color);
 }

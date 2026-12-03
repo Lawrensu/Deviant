@@ -382,11 +382,96 @@ void Game::startAct(int act)
     {
         say("Act " + std::to_string(act) + ". You again. This time the evaluation is watching you");
     }
+
+    // Act 1 on every run: the goal and the first move
+    if (act == 1)
+    {
+        // DRAFT
+        say("Goal: every act has barriers. Break each one to pass the act");
+        // DRAFT
+        say("Find fragments in files, add them to a chain, then submit it at a barrier");
+        // DRAFT
+        say("Every action costs tokens and raises detection. Start with ls");
+    }
 }
 
 void Game::say(const std::string& text)
 {
     messages.enqueue(text);
+}
+
+// Hints come only from state the game already tracks, the most urgent first
+std::string Game::nextStep() const
+{
+    // Only while playing: no hint during the reveal, game over, the endings or the title
+    if (state != "exploring" && state != "final_battle")
+    {
+        return "";
+    }
+
+    Directory* here = player.location;
+
+    if (here == nullptr)
+    {
+        return "";
+    }
+
+    // A barrier here that is not broken: build the chain, then submit
+    if (here->barrier != nullptr && !here->barrier->broken)
+    {
+        if (!chain.isEmpty())
+        {
+            // DRAFT
+            return "Type submit to break\nthe barrier";
+        }
+
+        if (inventory.size() > 0)
+        {
+            // DRAFT
+            return "Add fragments:\nadd " + (*inventory.begin())->id;
+        }
+    }
+
+    // Astra is hunting: keep moving
+    if (detectionStage == "hunted" && state != "final_battle")
+    {
+        // DRAFT
+        return "Astra is hunting.\nKeep moving";
+    }
+
+    // A locked directory or file here that the privilege can open
+    for (int i = 0; i < here->childCount; i++)
+    {
+        Directory* child = here->children[i];
+
+        if (child->locked && privilege >= child->unlockCost)
+        {
+            // DRAFT
+            return "Open the way:\nunlock " + child->name;
+        }
+    }
+
+    for (int i = 0; i < here->fileCount; i++)
+    {
+        File* file = here->files[i];
+
+        if (file->locked && privilege >= file->unlockCost)
+        {
+            // DRAFT
+            return "Open the way:\nunlock " + file->name;
+        }
+    }
+
+    // Nothing held yet
+    if (inventory.size() == 0)
+    {
+        // DRAFT
+        return "Find fragments:\nls, then open files";
+    }
+
+    // Fragments held but no barrier here
+    // DRAFT
+    return "Find the barrier:\nls and cd";
 }
 
 void Game::clearHistory()
