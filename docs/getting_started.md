@@ -14,7 +14,7 @@ Related docs:
 # Requirements
 
 - Windows
-- Visual Studio 2022 with the "Desktop development with C++" workload
+- Visual Studio 2022 or 2026 with the "Desktop development with C++" workload, the project uses the build tools of the installed version
 - raylib is vendored in `Deviant/vendor/raylib`, nothing else to install
 
 
