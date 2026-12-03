@@ -49,7 +49,7 @@ In the game:
 - Views are free and do not use your turn
 - The right column shows a hint under NEXT STEP
 - `cd` shows what is in the new directory, with a "Try:" line of suggested commands
-- PgUp and PgDn, or the mouse wheel, scroll back through the last 200 message lines, 8 are shown at a time
+- PgUp and PgDn, or the mouse wheel, scroll back through the last 200 message lines, 29 are shown at a time
 - A new message jumps back to the newest lines
 - Esc pauses: Esc resumes, S opens the settings, M goes to the main menu, Q quits the game
 - The pause menu says what the save holds, which is always the start of the current act
