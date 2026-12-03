@@ -20,7 +20,7 @@ public:
 
 private:
     Directory* target;
-    Directory* previous;   // the directory it left
+    Directory* previous; // The directory it left
 };
 
 // Command: read a file, and take the fragment inside it
@@ -35,7 +35,7 @@ public:
 
 private:
     File* file;
-    Fragment* taken;       // the fragment it took, nullptr when the file held none
+    Fragment* taken; // The fragment it took, nullptr when the file held none
 };
 
 // Command: spend privilege to unlock a directory or a file, one of the two is nullptr
@@ -82,7 +82,7 @@ public:
     int tokenCost() const override;
 
 private:
-    Fragment* fragment;    // set when it runs, the top of the chain
+    Fragment* fragment; // Set when it runs, the top of the chain
 };
 
 // Command: submit the chain against the barrier of the current directory, cannot be undone
@@ -97,6 +97,6 @@ public:
     int tokenCost() const override;
 
 private:
-    std::string key;       // kept only for the incident log
-    std::string result;    // kept only for the incident log
+    std::string key; // Kept only for the incident log
+    std::string result; // Kept only for the incident log
 };

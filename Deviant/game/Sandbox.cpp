@@ -3,7 +3,7 @@
 #include <filesystem>
 #include <fstream>
 
-// windows.h only here, for the call that finds the executable's path, its names clash with raylib's
+// The windows.h header is only here, for the call that finds the executable's path, its names clash with raylib's
 #define WIN32_LEAN_AND_MEAN
 #define NOMINMAX
 #include <windows.h>

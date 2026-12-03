@@ -2,15 +2,15 @@
 #include <cctype>
 #include "../commands/Command.h"
 
-const int NOTICED_AT = 30;        // detection where the stage becomes noticed
-const int HUNTED_AT = 60;         // detection where the stage becomes hunted
+const int NOTICED_AT = 30; // Detection where the stage becomes noticed
+const int HUNTED_AT = 60; // Detection where the stage becomes hunted
 const int REWIND_TOKENS = 3;
 const int REWIND_DETECTION = 10;
 const int FINAL_ACT = 5;
 
 // Act 5 only, Astra is easier to outrun than in the other acts
-const int ASTRA_FINAL_WAIT_TURNS = 3;           // she stays put for Sol.exe's first 3 turns, so the first barrier is reachable
-const double ASTRA_FINAL_WRONG_BRANCH = 0.5;    // double the usual 0.25, she loses her way more often so the exit is possible
+const int ASTRA_FINAL_WAIT_TURNS = 3; // She stays put for Sol.exe's first 3 turns, so the first barrier is reachable
+const double ASTRA_FINAL_WRONG_BRANCH = 0.5; // Double the usual 0.25, she loses her way more often so the exit is possible
 
 Game::Game()
     : state("title"), act(0), tokens(0), privilege(0), detection(0), detectionStage("hidden"),
@@ -683,7 +683,7 @@ void Game::showRevealLine()
     {
         say("  " + *revealAt);
         ++revealAt;
-        revealStep = 2;   // stay here until the log ends
+        revealStep = 2; // Stay here until the log ends
         return;
     }
 

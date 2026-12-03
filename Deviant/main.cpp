@@ -11,8 +11,8 @@
 
 const int WINDOW_WIDTH = 1280;
 const int WINDOW_HEIGHT = 720;
-const double REVEAL_LINE_SECONDS = 0.4;   // the reveal shows one line at a time
-const int LOG_WHEEL_LINES = 3;   // log lines scrolled by one mouse wheel notch
+const double REVEAL_LINE_SECONDS = 0.4; // The reveal shows one line at a time
+const int LOG_WHEEL_LINES = 3; // Log lines scrolled by one mouse wheel notch
 
 // True on the screen after either ending
 static bool isEnding(const std::string& state)
@@ -386,7 +386,7 @@ static void applyDisplay(const Settings& settings)
     {
         if (!IsWindowFullscreen())
         {
-            // raylib's fullscreen keeps the window size, so match the monitor first
+            // In raylib, fullscreen keeps the window size, so match the monitor first
             SetWindowSize(GetMonitorWidth(monitor), GetMonitorHeight(monitor));
             ToggleFullscreen();
         }
@@ -449,7 +449,7 @@ static bool settingsChanged(const Settings& draft, const Settings& settings)
 // Esc leaves and drops what was not applied. True when the player leaves
 static bool updateSettings(Settings& settings, Settings& draft, int& row, Audio& audio, const KeysThisFrame& keys)
 {
-    const int ROWS = 3;   // music, sound effects, display
+    const int ROWS = 3; // Music, sound effects, display
 
     if (keys.up)
     {
@@ -542,7 +542,7 @@ static void runWindowGame()
 
     // A missing settings file keeps the defaults
     Settings settings;
-    Settings draft;   // what the settings screen edits until Enter applies it
+    Settings draft; // What the settings screen edits until Enter applies it
     settings.load();
     applyDisplay(settings);
 
@@ -556,11 +556,11 @@ static void runWindowGame()
     Game game;
     bool hasSave = game.continueGame();
     std::string screen = "title";
-    std::string settingsBack = "title";   // the screen the settings return to
+    std::string settingsBack = "title"; // The screen the settings return to
     int settingsRow = 0;
     bool quit = false;
     double nextRevealLine = 0;
-    int shownAct = 0;   // the act the last transition was for
+    int shownAct = 0; // The act the last transition was for
 
     // Ends on the close button, Q in the pause menu, Esc on the title, or typing quit
     while (!WindowShouldClose() && !quit)

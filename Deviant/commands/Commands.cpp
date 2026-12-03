@@ -8,7 +8,7 @@ const int ADD_TOKENS = 1;
 const int REMOVE_TOKENS = 1;
 const int SUBMIT_TOKENS = 2;
 const int UNLOCK_DETECTION = 5;
-const int WRONG_CHAIN_TOKENS = 3;       // on top of SUBMIT_TOKENS
+const int WRONG_CHAIN_TOKENS = 3; // On top of SUBMIT_TOKENS
 const int WRONG_CHAIN_DETECTION = 15;
 
 

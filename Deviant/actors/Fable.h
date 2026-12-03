@@ -9,7 +9,7 @@ struct Fragment;
 class Fable : public Defender
 {
 public:
-    Fragment* blockedFragment;   // cannot be added to the chain, nullptr when nothing is blocked
+    Fragment* blockedFragment; // Cannot be added to the chain, nullptr when nothing is blocked
 
     Fable();
 
@@ -17,5 +17,5 @@ public:
     bool takeTurn(Game& game) override;
 
 private:
-    Directory* watching;         // her directory the player was in last turn, nullptr when outside
+    Directory* watching; // Her directory the player was in last turn, nullptr when outside
 };

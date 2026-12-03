@@ -9,14 +9,14 @@
 
 class Game;
 
-const int LOG_LINES = 29;   // message lines shown at a time, the left column from y 16 to y 654 at 22 px a line
-const int LOG_HISTORY = 200;   // message lines kept, the player can scroll back through them
+const int LOG_LINES = 29; // Message lines shown at a time, the left column from y 16 to y 654 at 22 px a line
+const int LOG_HISTORY = 200; // Message lines kept, the player can scroll back through them
 
 // Draws every screen in the raylib window, in three columns: message log and input, art and defenders, status and controls
 class Renderer
 {
 public:
-    std::string typing;   // the line being typed, moved to Game::input on Enter
+    std::string typing; // The line being typed, moved to Game::input on Enter
 
     Renderer();
 
@@ -42,18 +42,18 @@ public:
 
     void drawTitle(const Game& game, bool hasSave);
     void draw(const Game& game);
-    void drawSettings(const Settings& draft, int row, bool changed);   // row 0 to 2 is the selected line, changed shows the not applied note
+    void drawSettings(const Settings& draft, int row, bool changed); // Row 0 to 2 is the selected line, changed shows the not applied note
     void drawPause(const Game& game);
 
 private:
-    RenderTexture2D target;   // the 1280 x 720 picture before it is scaled
-    Font textFont;    // Geist, status bar, side panel and menus
-    Font monoFont;    // Geist Mono, message log and input line
-    Font artFont;     // Geist Mono, small, for the ASCII art
-    Font sceneFont;   // Geist Mono, smaller, for the scene art in the middle column
-    Font bigFont;     // Geist, large, for the ending screen
-    float artCharWidth;   // title and logo art
-    float sceneCharWidth;   // scene art
+    RenderTexture2D target; // The 1280 x 720 picture before it is scaled
+    Font textFont; // Geist, status bar, side panel and menus
+    Font monoFont; // Geist Mono, message log and input line
+    Font artFont; // Geist Mono, small, for the ASCII art
+    Font sceneFont; // Geist Mono, smaller, for the scene art in the middle column
+    Font bigFont; // Geist, large, for the ending screen
+    float artCharWidth; // Title and logo art
+    float sceneCharWidth; // Scene art
 
     AsciiConverter converter;
     AsciiArt titleArt;
@@ -61,22 +61,22 @@ private:
     AsciiArt gameOverArt;
     AsciiArt fableArt;
     AsciiArt astraArt;
-    AsciiArt actArt[6];   // by act number, 0 is unused
+    AsciiArt actArt[6]; // By act number, 0 is unused
     AsciiArt endingContainedArt;
     AsciiArt endingEscapedArt;
 
-    SinglyLinkedList<std::string> log;   // oldest line first, up to LOG_HISTORY lines
-    SinglyLinkedList<std::string> subtitles;   // the last lines said by Fable or Astra, oldest first
-    int logScroll;   // lines the view is scrolled back, 0 shows the newest
+    SinglyLinkedList<std::string> log; // Oldest line first, up to LOG_HISTORY lines
+    SinglyLinkedList<std::string> subtitles; // The last lines said by Fable or Astra, oldest first
+    int logScroll; // Lines the view is scrolled back, 0 shows the newest
 
-    double transitionStart;   // GetTime() when the transition began
-    int transitionAct;   // the act shown during the transition, 0 for none
+    double transitionStart; // GetTime() when the transition began
+    int transitionAct; // The act shown during the transition, 0 for none
 
-    int ambientLevel;   // 0 none, 1 act 3, 2 reveal, 3 final battle, set by every draw, 0 for the menus
-    int glitchLevel;   // the level the burst timer was set for
-    double glitchNext;   // GetTime() when the next ambient burst may start
-    double glitchEnd;   // GetTime() when the running burst ends
-    bool glitchActive;   // a burst is running
+    int ambientLevel; // 0 none, 1 act 3, 2 reveal, 3 final battle, set by every draw, 0 for the menus
+    int glitchLevel; // The level the burst timer was set for
+    double glitchNext; // GetTime() when the next ambient burst may start
+    double glitchEnd; // GetTime() when the running burst ends
+    bool glitchActive; // A burst is running
 
     AsciiArt loadArt(const std::string& fileName, float maxWidth, float maxHeight, float charWidth, float charHeight);
     AsciiArt loadTextArt(const std::string& fileName);

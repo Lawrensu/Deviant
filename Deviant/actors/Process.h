@@ -11,7 +11,7 @@ class Process
 {
 public:
     std::string name;
-    Directory* location;   // where the actor is in the tree, nullptr when it is not placed
+    Directory* location; // Where the actor is in the tree, nullptr when it is not placed
 
     Process(const std::string& name) : name(name), location(nullptr) {}
 

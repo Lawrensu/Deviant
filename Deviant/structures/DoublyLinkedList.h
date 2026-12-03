@@ -48,7 +48,7 @@ public:
         }
 
     private:
-        Node* current;   // nullptr is end(), past either end
+        Node* current; // A nullptr is end(), past either end
     };
 
     DoublyLinkedList() : head(nullptr), tail(nullptr), count(0) {}

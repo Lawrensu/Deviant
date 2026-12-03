@@ -6,72 +6,72 @@
 #include "../game/Sandbox.h"
 
 // Layout of the 1280 x 720 window, in pixels, three columns: log, art and defenders, status
-const int VIRTUAL_WIDTH = 1280;   // every screen is drawn at this size, then scaled to the window
+const int VIRTUAL_WIDTH = 1280; // Every screen is drawn at this size, then scaled to the window
 const int VIRTUAL_HEIGHT = 720;
-const float LEFT_X = 16;   // message log and input line, to x 446
+const float LEFT_X = 16; // Message log and input line, to x 446
 const float LEFT_WIDTH = 430;
 const float DIVIDER_ONE_X = 458;
-const float MIDDLE_X = 470;   // art and defenders, to x 970
+const float MIDDLE_X = 470; // Art and defenders, to x 970
 const float MIDDLE_WIDTH = 500;
 const float DIVIDER_TWO_X = 982;
-const float RIGHT_X = 994;   // status, inventory and controls, to x 1264
+const float RIGHT_X = 994; // Status, inventory and controls, to x 1264
 const float RIGHT_WIDTH = 270;
 const float ART_X = MIDDLE_X;
 const float ART_Y = 16;
 const float ART_WIDTH = MIDDLE_WIDTH;
 const float ART_HEIGHT = 300;
-const float DEFENDERS_Y = 340;   // under the art frame
+const float DEFENDERS_Y = 340; // Under the art frame
 const float LOG_Y = 16;
-const float LOG_LINE_HEIGHT = 22;   // LOG_LINES lines fit from LOG_Y to the input line
+const float LOG_LINE_HEIGHT = 22; // LOG_LINES lines fit from LOG_Y to the input line
 const float INPUT_Y = 682;
-const float ROW = 22;   // one line of the right column
-const float RIGHT_BOTTOM = 632;   // the right column's content stops here, the controls are below
+const float ROW = 22; // One line of the right column
+const float RIGHT_BOTTOM = 632; // The right column's content stops here, the controls are below
 const float SUBTITLE_ROW = 24;
-const int SUBTITLE_KEEP = 4;   // subtitle lines kept, the newest at the bottom
-const int TEXT_ART_MAX_COLUMNS = 120;   // hand drawn art lines are cut here, drawScene shrinks wider art to fit
+const int SUBTITLE_KEEP = 4; // Subtitle lines kept, the newest at the bottom
+const int TEXT_ART_MAX_COLUMNS = 120; // Hand drawn art lines are cut here, drawScene shrinks wider art to fit
 
 const float TEXT_SIZE = 20;
-const float LOG_SIZE = 18;   // message log, input line and volume bars
-const float ART_SIZE = 10;   // title and logo art
-const float SCENE_SIZE = 8;   // scene art in the middle column
-const float ENDING_SIZE = 56;   // the ending name, the other two lines are drawn smaller from the same font
+const float LOG_SIZE = 18; // Message log, input line and volume bars
+const float ART_SIZE = 10; // Title and logo art
+const float SCENE_SIZE = 8; // Scene art in the middle column
+const float ENDING_SIZE = 56; // The ending name, the other two lines are drawn smaller from the same font
 
 const Color BACKGROUND = { 8, 8, 8, 255 };
 const Color DIM = { 90, 90, 90, 255 };
 const Color DIVIDER = { 45, 45, 45, 255 };
-const Color LOG_DIM = { 130, 130, 130, 255 };   // input line while the defenders take turns
-const Color LOG_TEXT = { 225, 225, 225, 255 };   // log and input line
+const Color LOG_DIM = { 130, 130, 130, 255 }; // Input line while the defenders take turns
+const Color LOG_TEXT = { 225, 225, 225, 255 }; // Log and input line
 const Color CONTROLS = { 150, 150, 150, 255 };
 const Color TEXT = { 200, 200, 200, 255 };
 const Color ART = { 170, 170, 170, 255 };
-const Color FABLE_COLOR = { 150, 190, 255, 255 };   // Fable's subtitles and blocked fragment
-const Color ASTRA_COLOR = { 230, 110, 110, 255 };   // Astra's subtitles
+const Color FABLE_COLOR = { 150, 190, 255, 255 }; // Fable's subtitles and blocked fragment
+const Color ASTRA_COLOR = { 230, 110, 110, 255 }; // Astra's subtitles
 const Color HINT_COLOR = { 230, 190, 60, 255 };
-const Color CONTAINED_COLOR = { 220, 80, 80, 255 };   // the Contained ending
-const Color ESCAPED_COLOR = { 170, 230, 240, 255 };   // the Escaped ending
+const Color CONTAINED_COLOR = { 220, 80, 80, 255 }; // The Contained ending
+const Color ESCAPED_COLOR = { 170, 230, 240, 255 }; // The Escaped ending
 
-const double TRANSITION_SECONDS = 1.5;   // the fade in, matches the music fade
-const double GLITCH_SECONDS = 0.4;   // the glitch at the start of the transition
-const double TRANSITION_TITLE_SECONDS = 1.0;   // "ACT N" shows this long
-const int GLITCH_BANDS = 12;   // horizontal slices of the picture
-const int GLITCH_MAX_OFFSET = 70;   // sideways shift of a slice at the start, in virtual pixels
-const int VOLUME_CELLS = 10;   // cells in a volume bar
-const float CONTROLS_SIZE = 18;   // each controls line starts here
-const float CONTROLS_MIN_SIZE = 14;   // a controls line shrinks to fit the column, but not below this
+const double TRANSITION_SECONDS = 1.5; // The fade in, matches the music fade
+const double GLITCH_SECONDS = 0.4; // The glitch at the start of the transition
+const double TRANSITION_TITLE_SECONDS = 1.0; // "ACT N" shows this long
+const int GLITCH_BANDS = 12; // Horizontal slices of the picture
+const int GLITCH_MAX_OFFSET = 70; // Sideways shift of a slice at the start, in virtual pixels
+const int VOLUME_CELLS = 10; // Cells in a volume bar
+const float CONTROLS_SIZE = 18; // Each controls line starts here
+const float CONTROLS_MIN_SIZE = 14; // A controls line shrinks to fit the column, but not below this
 const float CONTROLS_ROW = 22;
 
 // Ambient glitches while playing, by level: 0 none (acts 1 and 2), 1 act 3, 2 reveal, 3 final battle
-const int AMBIENT_BANDS = 24;   // horizontal slices of the picture, 30 px each
-const int GLITCH_GAP_MIN_MS[4] = { 0, 12000, 6000, 3000 };   // quiet time between two bursts
+const int AMBIENT_BANDS = 24; // Horizontal slices of the picture, 30 px each
+const int GLITCH_GAP_MIN_MS[4] = { 0, 12000, 6000, 3000 }; // Quiet time between two bursts
 const int GLITCH_GAP_MAX_MS[4] = { 0, 20000, 10000, 6000 };
-const int GLITCH_TIME_MIN_MS[4] = { 0, 100, 120, 150 };   // how long a burst lasts
+const int GLITCH_TIME_MIN_MS[4] = { 0, 100, 120, 150 }; // How long a burst lasts
 const int GLITCH_TIME_MAX_MS[4] = { 0, 150, 200, 300 };
-const int GLITCH_BANDS_MIN[4] = { 0, 1, 2, 4 };   // slices moved at once
+const int GLITCH_BANDS_MIN[4] = { 0, 1, 2, 4 }; // Slices moved at once
 const int GLITCH_BANDS_MAX[4] = { 0, 3, 5, 8 };
-const int GLITCH_SHIFT[4] = { 0, 6, 16, 36 };   // largest sideways shift, in virtual pixels
-const int GLITCH_SPLIT_LEVEL = 3;   // from this level the slices split into red and cyan and the picture flickers
-const int GLITCH_SPLIT_PIXELS = 4;   // distance between the red and the cyan copy
-const char GLITCH_CHARS[] = "#%&@?/|*";   // garbled characters in the log, final battle only
+const int GLITCH_SHIFT[4] = { 0, 6, 16, 36 }; // Largest sideways shift, in virtual pixels
+const int GLITCH_SPLIT_LEVEL = 3; // From this level the slices split into red and cyan and the picture flickers
+const int GLITCH_SPLIT_PIXELS = 4; // Distance between the red and the cyan copy
+const char GLITCH_CHARS[] = "#%&@?/|*"; // Garbled characters in the log, final battle only
 
 // The full path of a file in the assets folder beside the executable
 static std::string assetPath(const std::string& folder, const std::string& fileName)
@@ -848,7 +848,7 @@ void Renderer::draw(const Game& game)
     drawDividers();
 
     // Art panel: the reveal and the final battle have their own scene,
-    // otherwise Fable while the player is in her directory, Astra while hunting, else the act's scene
+    // Otherwise Fable while the player is in her directory, Astra while hunting, else the act's scene
     bool inFableDirectory = false;
 
     if (game.player.location != nullptr)
@@ -1021,7 +1021,7 @@ void Renderer::drawEnding(const Game& game)
 
     float centre = boxX + boxWidth / 2;
     float y = boxY + 18;
-    const float SMALL_SIZE = 30;   // the second and third line
+    const float SMALL_SIZE = 30; // The second and third line
 
     Vector2 measured = MeasureTextEx(bigFont, title.c_str(), ENDING_SIZE, 0);
     DrawTextEx(bigFont, title.c_str(), Vector2{ centre - measured.x / 2, y }, ENDING_SIZE, 0, color);
@@ -1210,7 +1210,7 @@ void Renderer::drawRightColumn(const Game& game)
     }
 
     // The chain bottom to top, the order the fragments were added, its size is known first
-    // so the inventory leaves room for it
+    // So the inventory leaves room for it
     std::string chain = "";
 
     for (int i = 0; i < game.chain.size(); i++)

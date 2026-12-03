@@ -9,21 +9,21 @@
 
 const int MAX_CHILDREN = 6;
 const int MAX_FILES = 6;
-const int TREE_STACK_LIMIT = 64;   // directories waiting to be visited during a traversal
+const int TREE_STACK_LIMIT = 64; // Directories waiting to be visited during a traversal
 
 // Tree: one node of the directory tree, it knows its parent and its children
 class Directory
 {
 public:
     std::string name;
-    Directory* parent;                    // nullptr for the root
+    Directory* parent; // Nullptr for the root
     Directory* children[MAX_CHILDREN];
     int childCount;
     File* files[MAX_FILES];
     int fileCount;
-    Barrier* barrier;                     // nullptr when the directory has none, owned by World
+    Barrier* barrier; // Nullptr when the directory has none, owned by World
     bool locked;
-    int unlockCost;                       // privilege needed to unlock
+    int unlockCost; // Privilege needed to unlock
     bool guardedByFable;
 
     Directory(const std::string& name);
@@ -95,7 +95,7 @@ public:
         }
 
     private:
-        Stack<Directory*, TREE_STACK_LIMIT> toVisit;   // empty is end()
+        Stack<Directory*, TREE_STACK_LIMIT> toVisit; // Empty is end()
     };
 
     Directory* root;

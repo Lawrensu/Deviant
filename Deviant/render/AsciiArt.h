@@ -13,15 +13,15 @@ struct AsciiArt
 };
 
 // Turns an image into ASCII art: each character cell's mean brightness picks a character
-// raylib only loads the image and its pixels, the conversion is ours
+// Raylib only loads the image and its pixels, the conversion is ours
 class AsciiConverter
 {
 public:
     AsciiConverter();
 
-    // rows is 0 when the image cannot be loaded or columns is 0
+    // The row count is 0 when the image cannot be loaded or columns is 0
     AsciiArt convert(const char* imagePath, int columns);
 
 private:
-    std::string ramp;   // characters from dark to light
+    std::string ramp; // Characters from dark to light
 };

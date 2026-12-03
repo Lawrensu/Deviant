@@ -2,7 +2,7 @@
 #include "Commands.h"
 #include "../game/Game.h"
 
-// ls shows directories as name/, so a typed trailing slash is dropped
+// The ls command shows directories as name/, so a typed trailing slash is dropped
 static std::string withoutSlash(const std::string& name)
 {
     if (name.size() > 1 && name.back() == '/')

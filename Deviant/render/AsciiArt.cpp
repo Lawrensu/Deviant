@@ -3,7 +3,7 @@
 #include "raylib.h"
 
 // A Geist Mono character is about 0.6 times as wide as it is tall,
-// so a cell covers more pixels down than across and the art keeps its shape
+// So a cell covers more pixels down than across and the art keeps its shape
 const float CELL_ASPECT = 0.6f;
 
 AsciiConverter::AsciiConverter() : ramp(" .:-=+*#%@") {}

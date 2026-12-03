@@ -9,7 +9,7 @@
 class Game;
 
 // Background music for each screen, and the sounds the game queues
-// raylib opens the audio device and plays the files, a missing file is skipped
+// Raylib opens the audio device and plays the files, a missing file is skipped
 class Audio
 {
 public:
@@ -36,15 +36,15 @@ public:
     bool voiceBusy();
 
 private:
-    HashTable<Sound> sounds;      // file name without its extension to the loaded effect or voice line
-    HashTable<Music> music;       // file name without its extension to the loaded music stream
-    std::string currentMusic;     // the track playing now, "" when silent
-    std::string nextMusic;        // the track the game asked for, the music fades to it
-    float musicVolume;            // 0 to 1, falls to 0 before a switch and rises after
-    float musicLevel;             // 0 to 1, the music setting, scales the fade
-    float soundLevel;             // 0 to 1, the sound setting, for effects and voice lines
-    Queue<std::string> voices;    // voice lines waiting, so two never overlap
-    std::string playingVoice;     // "" when none
+    HashTable<Sound> sounds; // File name without its extension to the loaded effect or voice line
+    HashTable<Music> music; // File name without its extension to the loaded music stream
+    std::string currentMusic; // The track playing now, "" when silent
+    std::string nextMusic; // The track the game asked for, the music fades to it
+    float musicVolume; // 0 to 1, falls to 0 before a switch and rises after
+    float musicLevel; // 0 to 1, the music setting, scales the fade
+    float soundLevel; // 0 to 1, the sound setting, for effects and voice lines
+    Queue<std::string> voices; // Voice lines waiting, so two never overlap
+    std::string playingVoice; // "" when none
 
     bool voicePlaying();
 };

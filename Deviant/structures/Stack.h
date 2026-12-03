@@ -78,5 +78,5 @@ public:
 
 private:
     T items[Capacity];
-    int count;   // also the index of the next free slot
+    int count; // Also the index of the next free slot
 };

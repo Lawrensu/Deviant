@@ -16,21 +16,21 @@
 class Command;
 
 const int CHAIN_LIMIT = 4;
-const int STARTING_TOKENS = 72;   // Act 1 about 2.0x a first-time run (36 tokens)
+const int STARTING_TOKENS = 72; // Act 1 about 2.0x a first-time run (36 tokens)
 const int STARTING_PRIVILEGE = 0;
-const int ENDING_COUNT = 2;   // "contained" and "escaped"
+const int ENDING_COUNT = 2; // "contained" and "escaped"
 
 // The game state, resources, actors and turn loop
 // Invoker of the Command pattern: perform runs a command, rewind undoes the last one
 class Game
 {
 public:
-    std::string state;            // "title", "exploring", "reveal", "final_battle", "game_over", "ending_contained", "ending_escaped"
+    std::string state; // "title", "exploring", "reveal", "final_battle", "game_over", "ending_contained", "ending_escaped"
     int act;
     int tokens;
     int privilege;
     int detection;
-    std::string detectionStage;   // "hidden", "noticed", "hunted"
+    std::string detectionStage; // "hidden", "noticed", "hunted"
 
     World world;
     Player player;
@@ -39,19 +39,19 @@ public:
 
     SinglyLinkedList<Fragment*> inventory;
     Stack<Fragment*, CHAIN_LIMIT> chain;
-    DoublyLinkedList<Command*> history;   // every action of the act, owns the commands
-    DoublyLinkedList<std::string> incidentLog;   // every action of the run across the acts, replayed at the reveal
+    DoublyLinkedList<Command*> history; // Every action of the act, owns the commands
+    DoublyLinkedList<std::string> incidentLog; // Every action of the run across the acts, replayed at the reveal
     Queue<Process*> turns;
-    Queue<std::string> messages;          // lines waiting to be shown to the player
-    Queue<std::string> sounds;            // sound and voice names waiting to be played, only the window plays them
-    std::string input;                    // the line the player typed, empty while waiting
+    Queue<std::string> messages; // Lines waiting to be shown to the player
+    Queue<std::string> sounds; // Sound and voice names waiting to be played, only the window plays them
+    std::string input; // The line the player typed, empty while waiting
 
     Save save;
     Sandbox sandbox;
-    int reloadCount;                      // reloads after a game over, across every run
-    std::string lastEnding;               // "none", "contained" or "escaped", the next run changes after an ending
-    bool foundContained;                  // the Contained ending was reached in any run, kept in the save
-    bool foundEscaped;                    // the Escaped ending was reached in any run, kept in the save
+    int reloadCount; // Reloads after a game over, across every run
+    std::string lastEnding; // "none", "contained" or "escaped", the next run changes after an ending
+    bool foundContained; // The Contained ending was reached in any run, kept in the save
+    bool foundEscaped; // The Escaped ending was reached in any run, kept in the save
 
     Game();
 
@@ -98,15 +98,15 @@ public:
     std::string nextStep() const;
 
 private:
-    DoublyLinkedList<std::string>::Iterator revealAt;   // the next incident log entry the reveal shows
-    int revealStep;                                     // how far the reveal has got, its lines are shown one per update
+    DoublyLinkedList<std::string>::Iterator revealAt; // The next incident log entry the reveal shows
+    int revealStep; // How far the reveal has got, its lines are shown one per update
 
-    void writeSave();   // tells the player when the save cannot be written
+    void writeSave(); // Tells the player when the save cannot be written
     void clearHistory();
-    void suggestMoves();    // one "Try:" line from the real names here, part of showDirectory
+    void suggestMoves(); // One "Try:" line from the real names here, part of showDirectory
     bool actComplete();
     void gameOver(const std::string& reason);
     void startReveal();
     void showRevealLine();
-    void endRun(const std::string& ending, const std::string& reason);   // "contained" or "escaped"
+    void endRun(const std::string& ending, const std::string& reason); // "contained" or "escaped"
 };

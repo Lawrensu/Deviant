@@ -100,7 +100,7 @@ public:
     }
 
 private:
-    Node* head;   // front, the next to leave
-    Node* tail;   // back, the last to join
+    Node* head; // Front, the next to leave
+    Node* tail; // Back, the last to join
     int count;
 };

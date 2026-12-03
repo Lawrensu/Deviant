@@ -13,7 +13,7 @@ private:
     {
         std::string key;
         V value;
-        Entry* next;   // next entry in the same bucket
+        Entry* next; // Next entry in the same bucket
     };
 
 public:
@@ -180,7 +180,7 @@ public:
     }
 
 private:
-    Entry** buckets;   // each bucket is the head of a chain, nullptr when empty
+    Entry** buckets; // Each bucket is the head of a chain, nullptr when empty
     int bucketCount;
     int count;
 

@@ -37,7 +37,7 @@ public:
         }
 
     private:
-        Node* current;   // nullptr is end()
+        Node* current; // A nullptr is end()
     };
 
     SinglyLinkedList() : head(nullptr), tail(nullptr), count(0) {}

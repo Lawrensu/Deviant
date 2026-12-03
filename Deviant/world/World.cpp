@@ -3,9 +3,9 @@
 // Tokens the harness adds when an act starts, on top of what the player kept from the act before
 // First-time run: Act 2 costs about 49 and arrives with about 36 left, Act 3 costs about 49 and arrives with about 42 left
 // Act 5 is limited by Astra's turns more than by tokens, its cheapest run costs 15
-const int ACT2_TOKEN_GRANT = 55;   // about 1.9x a first-time run
-const int ACT3_TOKEN_GRANT = 55;   // about 2.0x a first-time run
-const int ACT5_TOKEN_GRANT = 10;   // about 2x a first-time run
+const int ACT2_TOKEN_GRANT = 55; // About 1.9x a first-time run
+const int ACT3_TOKEN_GRANT = 55; // About 2.0x a first-time run
+const int ACT5_TOKEN_GRANT = 10; // About 2x a first-time run
 
 static Directory* addDirectory(Directory* parent, const std::string& name)
 {

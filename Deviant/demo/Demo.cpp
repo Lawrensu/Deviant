@@ -367,7 +367,7 @@ static void demoDoublyLinkedList()
     std::cout << "Step " << step++ << ": walk forward from begin() with ++\n";
     printActionsForward(history);
 
-    // last() is the tail, -- moves toward the head, end() is past the head
+    // The last() is the tail, -- moves toward the head, end() is past the head
     std::cout << "Step " << step++ << ": walk backward from last() with -- until end()\n";
     std::cout << "  backward:";
 
@@ -952,7 +952,7 @@ static void demoCommand()
         std::cout << "  " << (*it)->name() << "\n";
     }
 
-    // perform also copies each name into the incident log, which outlives the act and is replayed at the reveal
+    // The perform call also copies each name into the incident log, which outlives the act and is replayed at the reveal
     std::cout << "Step " << step++ << ": the incident log the reveal replays, the same names with their act\n";
 
     for (DoublyLinkedList<std::string>::Iterator it = game.incidentLog.begin(); it != game.incidentLog.end(); ++it)
