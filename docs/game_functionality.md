@@ -46,10 +46,10 @@ Astra:
 Harness (system):
 - Order the turns: The player, then each active defender
 - Charge tokens for every action, and add tokens at the start of Acts 2, 3 and 5, on top of what the player kept
-- Token budgets: Act 1 starts with 72 tokens, then each act adds to what is left: Act 2 adds 55, Act 3 adds 40, Act 5 adds 10
+- Token budgets: Act 1 starts with 72 tokens, then each act adds to what is left: Act 2 adds 55, Act 3 adds 55, Act 5 adds 10
 - Costs: Move, open, unlock, add and remove cost 1, submit costs 2 (a wrong chain 3 more), rewind costs 3, views are free
 - Cheapest run per act: Act 1 costs 23, Act 2 costs 30, Act 3 costs 32, Act 5 costs 15
-- First-time run per act: Act 1 costs about 36, Act 2 about 49, Act 3 about 49, so it starts each act with about 2.0x, 1.9x and 1.7x what it needs
+- First-time run per act: Act 1 costs about 36, Act 2 about 49, Act 3 about 49, so it starts each act with about 2.0x, 1.9x and 2.0x what it needs
 - Raise detection and change its stage
 - Record every action for rewind and for the incident log
 - Write clue, lore and ending files into the game folder
@@ -87,6 +87,7 @@ The player cannot:
 	- After a game over, Enter reloads
 	- After an ending, Enter returns to the title
 	- Music follows the screen, voice lines play one at a time, a missing audio file is silent
+	- Game over stops the music at once so the caught sound plays alone, the act's music fades back in after the reload
 	- Every screen is drawn at 1280 x 720 and scaled to fit the window, keeping 16:9 with black bars, so the layout is the same at every size
 	- Esc does not close the window, it pauses (see Pause), on the title it quits
 	- The window's close button always closes the game
@@ -102,7 +103,7 @@ The player cannot:
 - Next step hint
 	- The side panel shows a short hint under NEXT STEP, from Game::nextStep, only while exploring or in the final battle
 	- Barrier here, chain has fragments: "Type submit to break the barrier"
-	- Barrier here, fragments held, chain empty: "Add fragments: Type add <id>"
+	- Barrier here, fragments held, chain empty: "Add fragments in the task file's order: Type add <id>"
 	- Hunted while exploring: "Astra is hunting. Keep moving"
 	- A locked directory or file here that the privilege can open: "Open the way: Type unlock <name>"
 	- Nothing held: "Find fragments: Type cd, then open"

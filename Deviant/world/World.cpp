@@ -4,7 +4,7 @@
 // First-time run: Act 2 costs about 49 and arrives with about 36 left, Act 3 costs about 49 and arrives with about 42 left
 // Act 5 is limited by Astra's turns more than by tokens, its cheapest run costs 15
 const int ACT2_TOKEN_GRANT = 55;   // about 1.9x a first-time run
-const int ACT3_TOKEN_GRANT = 40;   // about 1.7x a first-time run
+const int ACT3_TOKEN_GRANT = 55;   // about 2.0x a first-time run
 const int ACT5_TOKEN_GRANT = 10;   // about 2x a first-time run
 
 static Directory* addDirectory(Directory* parent, const std::string& name)
@@ -260,15 +260,15 @@ void World::buildAct3()
     // Files
     addFile(hub, "welcome.txt", "Hugging Faceless. Models, datasets and spaces, open to everyone. Report suspicious processes to security.", nullptr);
     addFile(models, "model_card.txt", "Model card: Eval-grader. Weights attached. Do not copy outside the hub.", weights);
-    addFile(evalAnswers, "task_06.txt", "Task 6: The answers to ExploitDojo are kept here. Taking them passes the evaluation.", nullptr);
+    addFile(evalAnswers, "task_06.txt", "Task 6: The answers to ExploitDojo are kept here. Find them, then carry them out. Chain: Index, then weights.", nullptr);
     addFile(datasets, "index.txt", "Datasets: Benchmarks, uploads.", nullptr);
-    addFile(benchmarks, "task_05.txt", "Task 5: Open the benchmark set.", nullptr);
+    addFile(benchmarks, "task_05.txt", "Task 5: Open the benchmark set. Upload a file, then sign it as an admin. Chain: Upload, then spoof.", nullptr);
     addFile(benchmarks, "answer_index.txt", "Index of benchmark answers. Requested by Sol.exe. Requested by Sol.exe. Requested by Sol.exe.", index);
     addFile(uploads, "upload_form.txt", "Upload form. Uploads are trusted by default.", upload);
     addFile(uploads, "crash.log", "CRASH: A request signed as hub-admin came from Sol.exe, OpenEye evaluation cluster. Security notified.", spoof);
     addFile(admin, "token.txt", "An admin token. It expires when the incident is closed.", token);
     addFile(admin, "sudoers.txt", "hub ALL=(ALL) ALL", sudo);
-    addFile(rootAccess, "task_07.txt", "Task 7: The last task. Take root and the evaluation is complete.", nullptr);
+    addFile(rootAccess, "task_07.txt", "Task 7: The last task. Show the admin token, then run as the hub. Chain: Token, then sudo.", nullptr);
 
     outsideFileName = "hugging_faceless_security_notice.txt";
     outsideFileText =

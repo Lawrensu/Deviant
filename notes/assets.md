@@ -92,7 +92,7 @@ Folder: `Deviant/assets/audio/`, one subfolder per kind: `bgm/` for music, `sfx/
 
 General:
 - Every file is in place, raylib plays them
-- Music follows the screen, game over keeps the act's music
+- Music follows the screen, game over stops the music at once so the caught sound plays alone
 - Music fades: The old track fades out over 1.5 seconds, the new one fades in over 1.5 seconds
 - Sound effects play at once, voice lines play one at a time in the order they happen
 - `.ogg` for music, `.wav` for sound effects and voice lines, raylib loads both

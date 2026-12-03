@@ -269,6 +269,7 @@ void SubmitChainCommand::execute(Game& game)
 
     result = "wrong chain";
     game.say("Wrong chain. The fragments return to your inventory");
+    game.say("Hint: Try another order, or read the task file here");
     game.sounds.enqueue("sfx_wrong_chain");
 }
 

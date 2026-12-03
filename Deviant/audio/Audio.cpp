@@ -135,8 +135,21 @@ void Audio::update()
 
     if (currentMusic != nextMusic)
     {
+        // Asking for silence stops the track at once, no fade
+        if (nextMusic.empty())
+        {
+            Music* stopping = music.find(currentMusic);
+
+            if (stopping != nullptr)
+            {
+                StopMusicStream(*stopping);
+            }
+
+            musicVolume = 0.0f;
+            currentMusic = "";
+        }
         // Fade the old track out, nothing playing means switch at once
-        if (currentMusic.empty())
+        else if (currentMusic.empty())
         {
             musicVolume = 0.0f;
         }

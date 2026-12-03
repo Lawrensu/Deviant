@@ -531,7 +531,7 @@ std::string Game::nextStep() const
 
         if (inventory.size() > 0)
         {
-            return "Add fragments:\nType add " + (*inventory.begin())->id;
+            return "Add fragments in the\ntask file's order:\nType add " + (*inventory.begin())->id;
         }
     }
 

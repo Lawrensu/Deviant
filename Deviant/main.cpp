@@ -352,6 +352,12 @@ static std::string musicFor(const Game& game, bool onTitle)
         return "music_title";
     }
 
+    // Caught or out of tokens, silence so the caught sound plays alone
+    if (game.state == "game_over")
+    {
+        return "";
+    }
+
     if (game.state == "reveal")
     {
         return "music_reveal";

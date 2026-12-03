@@ -98,6 +98,7 @@ Detection stages:
 - The player collects exploit fragments while exploring
 - A barrier breaks only when the right fragments are chained in the right order
 - A wrong chain costs tokens and raises detection, and its fragments return to the inventory
+- Every task file names its chain or gives a clue to it, Act 3's name the fragments and their order
 
 
 ## Defenders
