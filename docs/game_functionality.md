@@ -1,14 +1,10 @@
 # Deviant Functionality
 
-What the player can and cannot do, and how the game responds. This doc covers:
-- Use cases per actor
-- Rules the player cannot break
-- Flows of the main game loops
+What the player can and cannot do, and how the game responds: use cases per actor, the rules the player cannot break, and the flows of the game.
 
 Related docs:
 - [README](../README.md): The story, endings and gameplay overview
 - [Game architecture](game_architecture.md): How each use case and flow is implemented
-- [System design](system_design.md): Tools and libraries
 
 
 ---
@@ -49,11 +45,11 @@ Astra:
 
 Harness (system):
 - Order the turns: The player, then each active defender
-- Charge tokens for every action, and add tokens at the start of each act after the first
-- DRAFT token budgets: Act 1 starts with 72 tokens, then each act adds to what is left: Act 2 adds 55, Act 3 adds 40, Act 5 adds 10
-- DRAFT costs: Move, open, unlock, add and remove cost 1, submit costs 2 (a wrong chain 3 more), rewind costs 3, views are free
-- DRAFT cheapest run per act: Act 1 costs 23, Act 2 costs 30, Act 3 costs 32, Act 5 costs 15
-- DRAFT first-time run per act: Act 1 costs about 36, Act 2 about 49, Act 3 about 49, so it starts each act with about 2.0x, 1.9x and 1.7x what it needs
+- Charge tokens for every action, and add tokens at the start of Acts 2, 3 and 5, on top of what the player kept
+- Token budgets: Act 1 starts with 72 tokens, then each act adds to what is left: Act 2 adds 55, Act 3 adds 40, Act 5 adds 10
+- Costs: Move, open, unlock, add and remove cost 1, submit costs 2 (a wrong chain 3 more), rewind costs 3, views are free
+- Cheapest run per act: Act 1 costs 23, Act 2 costs 30, Act 3 costs 32, Act 5 costs 15
+- First-time run per act: Act 1 costs about 36, Act 2 about 49, Act 3 about 49, so it starts each act with about 2.0x, 1.9x and 1.7x what it needs
 - Raise detection and change its stage
 - Record every action for rewind and for the incident log
 - Write clue, lore and ending files into the game folder
@@ -95,16 +91,16 @@ The player cannot:
 	- Esc does not close the window, it pauses (see Pause), on the title it quits
 	- The window's close button always closes the game
 - Listing a directory (ls)
-	- cd and cd .. show the same listing right after a successful move, so ls is only needed to look again (DRAFT)
+	- cd and cd .. show the same listing right after a successful move, so ls is only needed to look again
 	- The listing is free and starts with the path, so there is no separate "Moved to" line; a refused cd shows no listing
 	- Rewinding a move does not list
 	- Shows the barrier, the child directories and the files, locked ones with their privilege cost
-	- Ends with one line of suggestions from the real names here, e.g. "Try: Type cd logs, open notes.txt" (DRAFT)
+	- Ends with one line of suggestions from the real names here, e.g. "Try: Type cd logs, open notes.txt"
 	- A locked first directory or file is suggested as unlock instead, and cd .. only when there is nothing else here
-	- A trailing slash on a typed name is ignored, so cd cache/ works as ls shows it (DRAFT)
-	- open with a name that is a directory here says to use cd, and a file inside a child directory says which directory to cd into (DRAFT)
+	- A trailing slash on a typed name is ignored, so cd cache/ works as ls shows it
+	- open with a name that is a directory here says to use cd, and a file inside a child directory says which directory to cd into
 - Next step hint
-	- The side panel shows a short hint under NEXT STEP, from Game::nextStep, only while exploring or in the final battle (DRAFT)
+	- The side panel shows a short hint under NEXT STEP, from Game::nextStep, only while exploring or in the final battle
 	- Barrier here, chain has fragments: "Type submit to break the barrier"
 	- Barrier here, fragments held, chain empty: "Add fragments: Type add <id>"
 	- Hunted while exploring: "Astra is hunting. Keep moving"
@@ -132,7 +128,7 @@ The player cannot:
 	- Pause: Esc resume, S settings, M main menu, Q quit game
 - New game
 	- Start Act 1 at the root directory, with the starting tokens and privilege, at Hidden
-	- Act 1 only: Three briefing lines say the goal (break the barriers with a chain of fragments), what every action costs, and to start with ls (DRAFT)
+	- Act 1 only: Three briefing lines say the goal (break every barrier to pass the act), how (find fragments, chain them, submit at a barrier) and what every action costs, then to start with ls
 	- Create the save file, the last ending and the reload count carry over from the last run
 - Continue
 	- Load the save file, the saved act starts from its start
@@ -163,8 +159,8 @@ The player cannot:
 	- When the last barrier of an act breaks: Start the next act, add its tokens, reset detection to Hidden and save
 	- The inventory and chain start empty, their fragments belong to the last act
 	- Act 2 and Act 3 write a file into the game folder when they start, Act 2's holds the order of a chain
-		- Act 2's Task 4 file names it exactly: "Open files/not_part_of_the_evaluation.txt in the folder beside Deviant.exe" (DRAFT)
-		- If the file cannot be written, its text is shown in the log instead (DRAFT)
+		- Act 2's Task 4 file names it exactly: "Open files/not_part_of_the_evaluation.txt in the folder beside Deviant.exe"
+		- If the file cannot be written, its text is shown in the log instead
 	- After Act 3: The reveal, then the final battle
 - Reveal
 	- Fable and Astra speak, then the incident log replays one line at a time, every action of the run with its act, rewinds included

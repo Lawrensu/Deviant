@@ -148,7 +148,6 @@ Command* Parser::parseOpen(const std::string& argument, Game& game)
         // The name may belong to a directory here, or to a file inside one
         if (findChild(game.player.location, argument) != nullptr)
         {
-            // DRAFT
             game.say(argument + " is a directory, use cd " + argument);
             return nullptr;
         }
@@ -159,7 +158,6 @@ Command* Parser::parseOpen(const std::string& argument, Game& game)
 
             if (findFile(child, argument) != nullptr)
             {
-                // DRAFT
                 game.say(argument + " is inside " + child->name + "/, use cd " + child->name);
                 return nullptr;
             }

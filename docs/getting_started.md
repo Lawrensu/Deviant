@@ -1,16 +1,11 @@
 # Getting Started
 
-How to build, run and play Deviant. This doc covers:
-- Requirements
-- Building and running
-- Playing, with the core commands
-- Text mode and the concept demos
-- Where the game writes
+How to build, run and play Deviant.
 
 Related docs:
 - [README](../README.md): The story and gameplay overview
 - [Game functionality](game_functionality.md): What the player can and cannot do
-- [Game architecture](game_architecture.md): Folder layout and build notes
+- [Game architecture](game_architecture.md): Folder layout and dependencies
 
 
 ---
@@ -45,21 +40,35 @@ Related docs:
 Title screen:
 - If there is a save: C continues, N starts a new game
 - Else: Enter starts a new game
+- S opens the settings
 - Esc closes the game
 
 In the game:
 - Type a command and press Enter
 - `help` lists the commands
 - Views are free and do not use your turn
-- PgUp and PgDn, or the mouse wheel, scroll back through the last 200 message lines
+- The side panel shows a hint under NEXT STEP
+- `cd` shows what is in the new directory, with a "Try:" line of suggested commands
+- PgUp and PgDn, or the mouse wheel, scroll back through the last 200 message lines, 8 are shown at a time
 - A new message jumps back to the newest lines
+- Esc pauses: Esc resumes, S opens the settings, M goes to the main menu, Q quits the game
+- The pause menu says what the save holds, which is always the start of the current act
+
+Settings (from the title or the pause menu):
+- Up and Down pick a row: Music volume, Sound effects volume, Display
+- Left and Right change the row, volumes go from 0 to 100 in steps of 10
+- Display is Windowed 1280 x 720, 1600 x 900, 1920 x 1080 or Fullscreen
+- Enter applies the changes and saves them to `save/settings.cfg`
+- Esc goes back and drops changes that were not applied
+
+Every screen is drawn at 1280 x 720 and scaled to the window, with black bars when the shape is not 16:9.
 
 Core commands:
 - `ls`: List the directories and files here
 - `inventory`: Show your fragments
 - `chain`: Show the chain being built
 - `status`: Show tokens, privilege and detection
-- `cd <directory>`, `cd ..`: Move into a child directory or back to the parent
+- `cd <directory>`, `cd ..`: Move into a child directory or back to the parent, then list it
 - `open <file>`: Read a file, or take the fragment inside it
 - `unlock <name>`: Spend privilege to unlock a directory or file
 - `add <fragment>`: Add a fragment to the chain
@@ -93,6 +102,7 @@ Run both from a terminal in the bin folder, for example `Deviant/bin/Debug/`:
 # Where the Game Writes
 
 - `save/deviant.sav`: The save file, beside the executable
+- `save/settings.cfg`: The volumes and display, kept apart from the save
 - `files/`: Clue, lore and ending files, beside the executable
 - Nothing is read or written outside the game folder
 - Delete `save/` to start fresh

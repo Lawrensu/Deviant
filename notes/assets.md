@@ -1,12 +1,6 @@
 # Deviant Assets
 
-Every asset the game needs, and who provides it. This doc covers:
-- Images, converted to ASCII art at start up
-- Hand-drawn ASCII art, read as text
-- Fonts
-- Audio: background music, sound effects and voice lines
-
-Placeholders stand in until the real files arrive. Every file goes in `Deviant/assets/`, the build copies it beside the executable.
+Every asset the game uses: images, hand-drawn art, fonts and audio, and how they were made. Every file is in `Deviant/assets/`, the build copies it beside the executable.
 
 
 ---
@@ -51,7 +45,7 @@ General:
 - At most about 140 columns by 42 rows, the art panel's size, a longer line is cut and extra rows are dropped
 - Centred as a block in the art panel
 
-Screens (DRAFT):
+Screens:
 - `act1_sandbox.txt`: Act 1, a clean test room, one desk, one monitor with a friendly prompt, too tidy
 - `act2_escape.txt`: Act 2, the same room with every object in the same place, the walls torn open onto racks and cables, the monitor glitching
 - `act3_target.txt`: Act 3, endless server aisles in one point perspective, one lit doorway at the far end
@@ -102,7 +96,7 @@ General:
 - Music fades: The old track fades out over 1.5 seconds, the new one fades in over 1.5 seconds
 - Sound effects play at once, voice lines play one at a time in the order they happen
 - `.ogg` for music, `.wav` for sound effects and voice lines, raylib loads both
-- File names below are suggestions, any name works once it is listed here
+- The game loads these exact names, a name that is not listed here is not loaded
 - A missing file is skipped, the game stays silent for it
 
 Background music, looped:
@@ -116,7 +110,7 @@ Background music, looped:
 
 Sound effects:
 - `sfx_key.wav`: A key typed on the input line
-  - One keystroke cut from a longer typing recording, about 105 ms, so each key press sounds distinct
+	- One keystroke cut from a longer typing recording, about 105 ms, so each key press sounds distinct
 - `sfx_move.wav`: Moving between directories
 	- Cut to start at the door sound, with the quiet lead-in removed, about 1.5 s long
 - `sfx_fragment.wav`: Taking a fragment from a file

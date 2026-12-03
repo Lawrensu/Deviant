@@ -394,7 +394,8 @@ void Renderer::takeMessages(Game& game)
             size_t cut = message.rfind(' ', LOG_COLUMNS);
             size_t rest = cut + 1;
 
-            if (cut == std::string::npos)
+            // Only the indent before the first word counts as no space
+            if (cut == std::string::npos || cut < 3)
             {
                 cut = LOG_COLUMNS;
                 rest = LOG_COLUMNS;
@@ -691,8 +692,7 @@ void Renderer::draw(const Game& game)
     }
 }
 
-// One line at the bottom of the side panel, level with the input line. The side panel
-// content ends well above it, and the log ends at LOG_Y + 8 lines = 658, above the input line
+// One line at the bottom of the side panel, level with the input line
 void Renderer::drawControls(const std::string& controls)
 {
     // While the log is scrolled back the line says how to return

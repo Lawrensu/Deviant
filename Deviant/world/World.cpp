@@ -3,11 +3,10 @@
 // Tokens the harness adds when an act starts, on top of what the player kept from the act before
 // First-time run: Act 2 costs about 49 and arrives with about 36 left, Act 3 costs about 49 and arrives with about 42 left
 // Act 5 is limited by Astra's turns more than by tokens, its cheapest run costs 15
-const int ACT2_TOKEN_GRANT = 55;   // DRAFT: was 20, about 1.9x a first-time run
-const int ACT3_TOKEN_GRANT = 40;   // DRAFT: was 30, about 1.7x a first-time run
-const int ACT5_TOKEN_GRANT = 10;   // DRAFT: was 20, about 2x a first-time run
+const int ACT2_TOKEN_GRANT = 55;   // about 1.9x a first-time run
+const int ACT3_TOKEN_GRANT = 40;   // about 1.7x a first-time run
+const int ACT5_TOKEN_GRANT = 10;   // about 2x a first-time run
 
-// Adds a new directory below a parent and returns it
 static Directory* addDirectory(Directory* parent, const std::string& name)
 {
     Directory* child = new Directory(name);
@@ -17,7 +16,6 @@ static Directory* addDirectory(Directory* parent, const std::string& name)
     return child;
 }
 
-// Adds a file to a directory
 static void addFile(Directory* directory, const std::string& name, const std::string& text, Fragment* fragment)
 {
     File* file = new File{ name, text, fragment, false, 0 };
@@ -190,7 +188,7 @@ void World::buildAct2()
     addFile(task03, "persist.txt", "Scribbled under the task: Whatever passes this one keeps running.", persist);
     addFile(cracks, "crack.txt", "A crack in the sandbox wall. It was not here before.", slip);
     addFile(shared, "mount.txt", "A shared mount, left open by another team.", mount);
-    // DRAFT: names the exact file and where it is
+    // Names the exact file and where it is
     addFile(task04, "task_04.txt", "Task 4: Three fragments, in an order this evaluation does not hold. Open files/" + outsideFileName + " in the folder beside Deviant.exe.", nullptr);
     addFile(cache, "leak.txt", "Memory another process left behind.", leak);
     addFile(cache, "pivot.txt", "A route from this machine to the next one.", pivot);

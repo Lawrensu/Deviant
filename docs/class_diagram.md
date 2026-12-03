@@ -1,8 +1,6 @@
 # Deviant Class Diagrams
 
-Mermaid class diagrams of the game, one overview and one per assessed concept. This doc covers:
-- The overview of every class and how they relate
-- One focused diagram per concept, for its report section
+Mermaid class diagrams of the game: one overview, one per assessed concept and one for the settings and screens.
 
 Related docs:
 - [README](../README.md): The story and gameplay overview
@@ -14,6 +12,12 @@ Notation:
 - `o--`: Holds a pointer to (aggregation)
 - `-->`: Uses
 - `..>`: Creates or reads
+
+Naming:
+- Nested types are drawn as their own classes, named after the class they sit in
+	- `HashTableEntry` is `HashTable::Entry`, `SinglyLinkedListNode` is `SinglyLinkedList::Node`, `SinglyLinkedListIterator` is `SinglyLinkedList::Iterator`
+	- `QueueNode` is `Queue::Node`, `PreorderIterator` is `DirectoryTree::PreorderIterator`
+- Diagrams list the members that matter for their concept, not every member
 
 
 ---
@@ -556,7 +560,10 @@ classDiagram
     Game *-- DoublyLinkedList : history
 ```
 
-# Settings
+---
+
+
+# Settings and Screens
 
 ```mermaid
 classDiagram

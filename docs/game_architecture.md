@@ -1,17 +1,10 @@
 # Deviant Game Architecture
 
-How the game is built. This doc covers:
-- Directory structure
-- Dependencies
-- The assessed concepts: where each is used, why, and the alternatives rejected
-- Design patterns: the role each class plays in Iterator and Command
-- Classes per module
-- File formats
+How the game is built: folders, dependencies, where each assessed concept is used and why, the two design patterns, the classes and the file formats.
 
 Related docs:
 - [README](../README.md): The story and gameplay overview
 - [Game functionality](game_functionality.md): The use cases and flows implemented here
-- [System design](system_design.md): Tools and libraries
 - [Class diagrams](class_diagram.md): The classes below as Mermaid diagrams
 
 
@@ -59,7 +52,7 @@ Deviant/
     audio/
       Audio.h/.cpp        # music for each screen, sound effects and voice lines
     assets/
-      images/             # source images, converted at start up
+      images/             # title, logo, game over, Fable and Astra, converted at start up, and the window icon, used as is
       art/                # hand-drawn ASCII art, read as text
       fonts/              # Geist for text, Geist Mono for ASCII art
       audio/              # bgm/ music, sfx/ effects, fable/ and astra/ voice lines
@@ -67,7 +60,7 @@ Deviant/
       raylib/             # prebuilt raylib 5.5 for MSVC, linked from Deviant.vcxproj
   docs/
   notes/
-    assets.md             # images, fonts and audio the game needs
+    assets.md             # images, art, fonts and audio, and how they were made
   README.md
 ```
 
@@ -481,6 +474,11 @@ private:
 };
 ```
 
+Parser details:
+- A trailing `/` on a typed name is dropped, so `cd cache/` works as `ls` shows it
+- `ls` calls `Game::showDirectory`, and so does `MoveCommand::execute`, so every move ends with the listing
+- `open` with a name that is a directory here says to use `cd`, and a file inside a child directory says which one to `cd` into
+
 
 ## `game/`
 
@@ -522,11 +520,14 @@ public:
     void update();                   // one frame: the front actor takes its turn, or the reveal's next line
     void startAct(int act);          // also empties the inventory and chain, adds the act's tokens and writes its file
     void say(const std::string& text);
+    void showDirectory();            // the path, barrier, child directories and files, then a "Try:" line, what ls shows and every move ends with
+    std::string nextStep() const;    // a hint of up to 2 lines for the side panel, empty when there is none
 private:
     DoublyLinkedList<std::string>::Iterator revealAt;  // the next incident log entry the reveal shows
     int revealStep;
     void writeSave();                // tells the player when the save cannot be written
     void clearHistory();
+    void suggestMoves();             // the "Try:" line, from the real names in the directory
     bool actComplete();              // every barrier of the act is broken
     void gameOver(const std::string& reason);
     void startReveal();              // after Act 3
@@ -549,7 +550,6 @@ class Sandbox {
 public:
     static std::string gameFolder(); // the folder that holds Deviant.exe
     bool writeFile(const std::string& name, const std::string& text);  // only inside files/, false when it cannot be written
-    bool exists(const std::string& name) const;
 };
 
 // Player settings, apart from the save: they belong to the player, not the run
@@ -631,7 +631,8 @@ Where the art comes from:
 - The art panel holds about 140 columns by 42 rows, a longer line is cut and extra rows are dropped
 
 Screens drawn by `draw`, picked by `Game::state`:
-- Exploring and game over: The act's art, or Fable while the player is in her directory, or Astra while hunted
+- Game over: The game over art
+- Exploring: Fable while the player is in her directory, else Astra while hunted, else the act's art
 - Reveal: The reveal art, the side panel shows how many actions the incident log holds
 - Final battle: The final battle art
 - Ending: The ending's art, the report file's name and the last lines, no status bar
@@ -645,7 +646,7 @@ Scaling:
 
 Log scrolling:
 - The log keeps `LOG_HISTORY` lines, `drawLog` shows `LOG_LINES` of them
-- `drawLog` skips the first size - LOG_LINES - logScroll lines with the iterator, then draws the next 8
+- `drawLog` skips the first size - LOG_LINES - logScroll lines with the iterator, then draws the next `LOG_LINES`
 - `main.cpp` reads the wheel (3 lines a notch) and PgUp, PgDn (8 lines) on the game screen and calls `scrollLog`
 - While `logScroll` is above 0, `drawControls` shows "Scrolled up  PgDn or wheel to return"
 
@@ -700,6 +701,7 @@ private:
 ```
 
 - Game logic never calls raylib, it only queues names in `Game::sounds`, so text mode and the demos stay silent
+- `sfx_key` is queued by `main.cpp` for each typed character, it is one short keystroke (about 105 ms), and `sfx_move` is cut to start at the door sound
 - `main.cpp` picks the music for each screen: title, Act 1 to 3, reveal, final battle, ending
 - Volumes: `setVolumes` turns the settings into `musicLevel` and `soundLevel`, the music plays at the fade times `musicLevel`, effects and voice lines at `soundLevel`
 - Fades: A new track fades the old one out over 1.5 seconds, then fades in over 1.5 seconds, the first track only fades in
@@ -744,7 +746,7 @@ detection=0
 inventory=
 reload_count=0
 last_ending=none
-checksum=23130
+checksum=25851
 ```
 
 - Written at the start of every act with a world (1, 2, 3 and 5) and after every reload of an unedited save, so it holds the start of the current act

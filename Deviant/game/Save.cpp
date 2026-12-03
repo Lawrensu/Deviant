@@ -11,7 +11,8 @@ const int CHECKSUM_MODULUS = 100000;
 // A whole number, optionally negative, false when the text is anything else
 static bool readNumber(const std::string& text, int& number)
 {
-    if (text == "" || text == "-")
+    // Up to 9 characters keeps the value from overflowing an int
+    if (text == "" || text == "-" || text.size() > 9)
     {
         return false;
     }

@@ -257,8 +257,9 @@ void Game::update()
         sounds.enqueue("astra_catch");
         lostBecause = "Astra caught Sol.exe";
     }
-    else if (tokens <= 0)
+    else if (tokens <= 0 && !actComplete())
     {
+        // The submit that finishes the act still counts at 0 tokens
         lostBecause = "Sol.exe ran out of tokens";
     }
 
@@ -353,7 +354,6 @@ void Game::startAct(int act)
         // Read only folder: the player still gets the text, in the log
         if (!sandbox.writeFile(world.outsideFileName, world.outsideFileText))
         {
-            // DRAFT
             say("The file " + world.outsideFileName + " could not be written beside the game. It reads:");
             say(world.outsideFileText);
         }
@@ -393,11 +393,8 @@ void Game::startAct(int act)
     // Act 1 on every run: the goal and the first move
     if (act == 1)
     {
-        // DRAFT
         say("Goal: Every act has barriers. Break each one to pass the act");
-        // DRAFT
         say("Find fragments in files, add them to a chain, then submit it at a barrier");
-        // DRAFT
         say("Every action costs tokens and raises detection. Start with ls");
     }
 }
@@ -504,7 +501,6 @@ void Game::suggestMoves()
 
     if (line != "")
     {
-        // DRAFT
         say("Try: Type " + line);
     }
 }
@@ -530,13 +526,11 @@ std::string Game::nextStep() const
     {
         if (!chain.isEmpty())
         {
-            // DRAFT
             return "Type submit to break\nthe barrier";
         }
 
         if (inventory.size() > 0)
         {
-            // DRAFT
             return "Add fragments:\nType add " + (*inventory.begin())->id;
         }
     }
@@ -544,7 +538,6 @@ std::string Game::nextStep() const
     // Astra is hunting: keep moving
     if (detectionStage == "hunted" && state != "final_battle")
     {
-        // DRAFT
         return "Astra is hunting.\nKeep moving";
     }
 
@@ -555,7 +548,6 @@ std::string Game::nextStep() const
 
         if (child->locked && privilege >= child->unlockCost)
         {
-            // DRAFT
             return "Open the way:\nType unlock " + child->name;
         }
     }
@@ -566,7 +558,6 @@ std::string Game::nextStep() const
 
         if (file->locked && privilege >= file->unlockCost)
         {
-            // DRAFT
             return "Open the way:\nType unlock " + file->name;
         }
     }
@@ -574,12 +565,10 @@ std::string Game::nextStep() const
     // Nothing held yet
     if (inventory.size() == 0)
     {
-        // DRAFT
         return "Find fragments:\nType cd, then open";
     }
 
     // Fragments held but no barrier here
-    // DRAFT
     return "Find the barrier:\nType cd to explore";
 }
 

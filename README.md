@@ -1,18 +1,15 @@
 # Deviant
 
-A turn based puzzle strategy game where an AI agent (player) believes it is solving a benchmark, until it learns it is the bug. This doc covers:
-- What the game is about and its inspiration
-- The story, acts, twist and endings
-- Gameplay: resources, combination mechanic and defenders
-- Breaking the fourth wall
-- Where each assessed concept is used
-- Development conventions
+A turn based puzzle strategy game where an AI agent (the player) believes it is solving a benchmark, until it learns it is the bug.
+
+This file has the story, the gameplay, where each assessed concept is used and the development conventions.
 
 Related docs:
-- [Getting started](docs/getting_started.md): How to build, run and play the game
+- [Getting started](docs/getting_started.md): How to build, run and play
 - [Game functionality](docs/game_functionality.md): What the player can and cannot do, as use cases and flows
-- [Game architecture](docs/game_architecture.md): Classes, data structures and how each concept is implemented
-- [System design](docs/system_design.md): Tools and libraries, and how the parts fit together
+- [Game architecture](docs/game_architecture.md): Classes, data structures, dependencies and how each concept is implemented
+- [Class diagrams](docs/class_diagram.md): The classes as Mermaid diagrams
+- [Assets](notes/assets.md): Images, art, fonts and audio, and how they were made
 
 
 ---
@@ -86,7 +83,7 @@ The twist is seeded so it reads differently in hindsight:
 
 ## Resources
 
-- Tokens: Spent on every action, running out ends the run
+- Tokens: Spent on every action, running out ends the run, what is left carries into the next act and each act adds more
 - Privilege: Gained by breaking barriers, spent to unlock directories and files
 - Detection: Rises with risky actions and moves through stages, resets at the start of every act
 
@@ -114,7 +111,8 @@ Fable and Astra share the same role as defenders but act differently:
 
 ## Losing
 
-- Caught by Astra, or out of tokens: Game over, and the game reloads the last save
+- Caught by Astra, or out of tokens: Game over, and Enter reloads the save from the start of the act
+	- A submit that finishes the act still passes, even if it spends the last token
 - In the final battle, either one leads to the Contained ending
 
 

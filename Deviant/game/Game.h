@@ -16,7 +16,7 @@
 class Command;
 
 const int CHAIN_LIMIT = 4;
-const int STARTING_TOKENS = 72;   // DRAFT: was 60, Act 1 about 2.0x a first-time run (36 tokens)
+const int STARTING_TOKENS = 72;   // Act 1 about 2.0x a first-time run (36 tokens)
 const int STARTING_PRIVILEGE = 0;
 
 // The game state, resources, actors and turn loop

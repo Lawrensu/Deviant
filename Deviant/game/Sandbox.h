@@ -13,5 +13,4 @@ public:
     // Write a file into files/, false when the name holds a folder or drive, or the file cannot be written
     bool writeFile(const std::string& name, const std::string& text);
 
-    bool exists(const std::string& name) const;
 };

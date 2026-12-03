@@ -524,7 +524,7 @@ static void runWindowGame()
     // Esc pauses the game instead of closing the window
     SetExitKey(KEY_NULL);
 
-    // Window icon, used as is
+    // Window icon
     std::string iconPath = Sandbox::gameFolder() + "/assets/images/icon.png";
     Image icon = LoadImage(iconPath.c_str());
 
@@ -556,7 +556,7 @@ static void runWindowGame()
     double nextRevealLine = 0;
     int shownAct = 0;   // the act the last transition was for
 
-    // The close button, Q in the pause menu, Esc on the title or quit ends the loop
+    // Ends on the close button, Q in the pause menu, Esc on the title, or typing quit
     while (!WindowShouldClose() && !quit)
     {
         KeysThisFrame keys = readKeys();

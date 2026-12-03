@@ -69,9 +69,3 @@ bool Sandbox::writeFile(const std::string& name, const std::string& text)
     file << text;
     return file.good();
 }
-
-bool Sandbox::exists(const std::string& name) const
-{
-    std::error_code error;
-    return std::filesystem::exists(std::filesystem::path(gameFolder()) / "files" / name, error);
-}
