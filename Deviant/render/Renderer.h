@@ -5,6 +5,7 @@
 #include "raylib.h"
 #include "AsciiArt.h"
 #include "../structures/SinglyLinkedList.h"
+#include "../game/Settings.h"
 
 class Game;
 
@@ -28,10 +29,17 @@ public:
     // Empty the log, when a run starts from the title
     void clearLog();
 
+    // Every screen is drawn at 1280 x 720 into a texture, endFrame scales it to the window
+    void beginFrame();
+    void endFrame();
+
     void drawTitle(const std::string& lastEnding, bool hasSave);
     void draw(const Game& game);
+    void drawSettings(const Settings& settings, int row);   // row 0 to 2 is the selected line
+    void drawPause(const Game& game);
 
 private:
+    RenderTexture2D target;   // the 1280 x 720 picture before it is scaled
     Font textFont;    // Geist, status bar, side panel and menus
     Font monoFont;    // Geist Mono, message log and input line
     Font artFont;     // Geist Mono, small, for the ASCII art
@@ -59,5 +67,7 @@ private:
     void drawLog();
     void drawInput(const Game& game);
     void drawEnding(const Game& game);
+    void drawControls(const std::string& text);
+    std::string pauseSaveNote(const Game& game);
     void addLogLine(const std::string& line);
 };

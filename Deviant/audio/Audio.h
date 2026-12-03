@@ -29,6 +29,9 @@ public:
     // Once a frame: feed the music stream and start the next voice line when the last one ends
     void update();
 
+    // Volumes from the settings, 0 to 100 each, music scales the fade, sound covers effects and voice lines
+    void setVolumes(int music, int sound);
+
     // A voice line is playing or waiting
     bool voiceBusy();
 
@@ -38,6 +41,8 @@ private:
     std::string currentMusic;     // the track playing now, "" when silent
     std::string nextMusic;        // the track the game asked for, the music fades to it
     float musicVolume;            // 0 to 1, falls to 0 before a switch and rises after
+    float musicLevel;             // 0 to 1, the music setting, scales the fade
+    float soundLevel;             // 0 to 1, the sound setting, for effects and voice lines
     Queue<std::string> voices;    // voice lines waiting, so two never overlap
     std::string playingVoice;     // "" when none
 

@@ -45,7 +45,7 @@ static std::string audioPath(const std::string& fileName)
     return Sandbox::gameFolder() + "/assets/audio/" + audioFolder(fileName) + "/" + fileName;
 }
 
-Audio::Audio() : currentMusic(""), nextMusic(""), musicVolume(0.0f), playingVoice("") {}
+Audio::Audio() : currentMusic(""), nextMusic(""), musicVolume(0.0f), musicLevel(0.7f), soundLevel(0.8f), playingVoice("") {}
 
 void Audio::load()
 {
@@ -118,6 +118,7 @@ void Audio::takeSounds(Game& game)
 
             if (effect != nullptr)
             {
+                SetSoundVolume(*effect, soundLevel);
                 PlaySound(*effect);
             }
         }
@@ -180,7 +181,7 @@ void Audio::update()
 
     if (playing != nullptr)
     {
-        SetMusicVolume(*playing, musicVolume);
+        SetMusicVolume(*playing, musicVolume * musicLevel);
         UpdateMusicStream(*playing);
     }
 
@@ -199,6 +200,7 @@ void Audio::update()
 
         if (voice != nullptr)
         {
+            SetSoundVolume(*voice, soundLevel);
             PlaySound(*voice);
             playingVoice = name;
             return;
@@ -226,4 +228,10 @@ bool Audio::voicePlaying()
     }
 
     return IsSoundPlaying(*voice);
+}
+
+void Audio::setVolumes(int music, int sound)
+{
+    musicLevel = music / 100.0f;
+    soundLevel = sound / 100.0f;
 }

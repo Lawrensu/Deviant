@@ -93,6 +93,7 @@
     <ClCompile Include="game\Game.cpp" />
     <ClCompile Include="game\Save.cpp" />
     <ClCompile Include="game\Sandbox.cpp" />
+    <ClCompile Include="game\Settings.cpp" />
     <ClCompile Include="render\AsciiArt.cpp" />
     <ClCompile Include="render\Renderer.cpp" />
     <ClCompile Include="commands\Commands.cpp" />
@@ -117,6 +118,7 @@
     <ClInclude Include="game\Game.h" />
     <ClInclude Include="game\Save.h" />
     <ClInclude Include="game\Sandbox.h" />
+    <ClInclude Include="game\Settings.h" />
     <ClInclude Include="render\AsciiArt.h" />
     <ClInclude Include="render\Renderer.h" />
     <ClInclude Include="commands\Command.h" />

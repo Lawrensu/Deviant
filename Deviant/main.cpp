@@ -3,6 +3,7 @@
 #include "demo/Demo.h"
 #include "game/Game.h"
 #include "game/Sandbox.h"
+#include "game/Settings.h"
 #include "render/Renderer.h"
 
 #include <iostream>
@@ -178,14 +179,22 @@ struct KeysThisFrame
 {
     bool enter;
     bool backspace;
+    bool escape;
     bool c;
     bool n;
+    bool s;
+    bool m;
+    bool q;
+    bool up;
+    bool down;
+    bool left;
+    bool right;
 };
 
 // Read raylib's key queue once a frame, it keeps a press even when the key is released within the same frame
 static KeysThisFrame readKeys()
 {
-    KeysThisFrame keys = { false, IsKeyPressedRepeat(KEY_BACKSPACE), false, false };
+    KeysThisFrame keys = { false, IsKeyPressedRepeat(KEY_BACKSPACE), false, false, false, false, false, false, false, false, false, false };
     int pressed = GetKeyPressed();
 
     while (pressed > 0)
@@ -200,6 +209,11 @@ static KeysThisFrame readKeys()
             keys.backspace = true;
         }
 
+        if (pressed == KEY_ESCAPE)
+        {
+            keys.escape = true;
+        }
+
         if (pressed == KEY_C)
         {
             keys.c = true;
@@ -210,10 +224,53 @@ static KeysThisFrame readKeys()
             keys.n = true;
         }
 
+        if (pressed == KEY_S)
+        {
+            keys.s = true;
+        }
+
+        if (pressed == KEY_M)
+        {
+            keys.m = true;
+        }
+
+        if (pressed == KEY_Q)
+        {
+            keys.q = true;
+        }
+
+        if (pressed == KEY_UP)
+        {
+            keys.up = true;
+        }
+
+        if (pressed == KEY_DOWN)
+        {
+            keys.down = true;
+        }
+
+        if (pressed == KEY_LEFT)
+        {
+            keys.left = true;
+        }
+
+        if (pressed == KEY_RIGHT)
+        {
+            keys.right = true;
+        }
+
         pressed = GetKeyPressed();
     }
 
     return keys;
+}
+
+// Characters typed on a menu are not part of a command
+static void dropTyping()
+{
+    while (GetCharPressed() > 0)
+    {
+    }
 }
 
 // Window mode: read typed characters into the input line, Enter hands the line to the player's turn
@@ -300,11 +357,138 @@ static std::string musicFor(const Game& game, bool onTitle)
     return "music_act" + std::to_string(game.act);
 }
 
+// Size the window for the display setting, fullscreen takes the whole monitor
+static void applyDisplay(const Settings& settings)
+{
+    int monitor = GetCurrentMonitor();
+    bool fullscreen = (settings.displayMode == DISPLAY_MODES - 1);
+
+    if (fullscreen)
+    {
+        if (!IsWindowFullscreen())
+        {
+            // raylib's fullscreen keeps the window size, so match the monitor first
+            SetWindowSize(GetMonitorWidth(monitor), GetMonitorHeight(monitor));
+            ToggleFullscreen();
+        }
+
+        return;
+    }
+
+    if (IsWindowFullscreen())
+    {
+        ToggleFullscreen();
+    }
+
+    int width = Settings::displayWidth(settings.displayMode);
+    int height = Settings::displayHeight(settings.displayMode);
+    int x = (GetMonitorWidth(monitor) - width) / 2;
+    int y = (GetMonitorHeight(monitor) - height) / 2;
+
+    // A window as big as the monitor starts at its corner
+    if (x < 0)
+    {
+        x = 0;
+    }
+
+    if (y < 0)
+    {
+        y = 0;
+    }
+
+    SetWindowSize(width, height);
+    SetWindowPosition(x, y);
+}
+
+// A volume moved one step and kept between 0 and 100
+static int stepVolume(int volume, int change)
+{
+    volume = volume + change * VOLUME_STEP;
+
+    if (volume < 0)
+    {
+        volume = 0;
+    }
+
+    if (volume > 100)
+    {
+        volume = 100;
+    }
+
+    return volume;
+}
+
+// The settings screen: Up and Down pick a row, Left and Right change it at once, true when the player leaves
+static bool updateSettings(Settings& settings, int& row, Audio& audio, const KeysThisFrame& keys)
+{
+    const int ROWS = 3;   // music, sound effects, display
+
+    if (keys.up)
+    {
+        if (row > 0)
+        {
+            row--;
+        }
+    }
+
+    if (keys.down)
+    {
+        if (row < ROWS - 1)
+        {
+            row++;
+        }
+    }
+
+    int change = 0;
+
+    if (keys.left)
+    {
+        change = -1;
+    }
+
+    if (keys.right)
+    {
+        change = 1;
+    }
+
+    if (change != 0)
+    {
+        if (row == 0)
+        {
+            settings.musicVolume = stepVolume(settings.musicVolume, change);
+        }
+        else if (row == 1)
+        {
+            settings.soundVolume = stepVolume(settings.soundVolume, change);
+        }
+        else
+        {
+            // The display modes wrap around
+            settings.displayMode = (settings.displayMode + change + DISPLAY_MODES) % DISPLAY_MODES;
+            applyDisplay(settings);
+        }
+
+        audio.setVolumes(settings.musicVolume, settings.soundVolume);
+        settings.write();
+    }
+
+    if (keys.escape || keys.enter)
+    {
+        return true;
+    }
+
+    return false;
+}
+
 // Window mode: the title screen, then the game, every screen drawn by the Renderer
+// Screens: "title", "game", "paused" and "settings", the game's own state only matters on "game"
 static void runWindowGame()
 {
     InitWindow(WINDOW_WIDTH, WINDOW_HEIGHT, "Deviant");
     SetTargetFPS(60);
+
+    // Esc pauses the game instead of closing the window
+    SetExitKey(KEY_NULL);
 
     // Window icon, used as is
     std::string iconPath = Sandbox::gameFolder() + "/assets/images/icon.png";
@@ -316,28 +500,52 @@ static void runWindowGame()
         UnloadImage(icon);
     }
 
+    // A missing settings file keeps the defaults
+    Settings settings;
+    settings.load();
+    applyDisplay(settings);
+
     Renderer renderer;
     renderer.load();
 
     Audio audio;
     audio.load();
+    audio.setVolumes(settings.musicVolume, settings.soundVolume);
 
     Game game;
     bool hasSave = game.continueGame();
-    bool onTitle = true;
+    std::string screen = "title";
+    std::string settingsBack = "title";   // the screen the settings return to
+    int settingsRow = 0;
+    bool quit = false;
     double nextRevealLine = 0;
 
-    // Esc or the close button ends the loop
-    while (!WindowShouldClose())
+    // The close button, Q in the pause menu, Esc on the title or quit ends the loop
+    while (!WindowShouldClose() && !quit)
     {
         KeysThisFrame keys = readKeys();
 
-        if (onTitle)
+        if (screen == "settings")
         {
-            // Characters typed on the title are not part of a command
-            while (GetCharPressed() > 0)
+            dropTyping();
+
+            if (updateSettings(settings, settingsRow, audio, keys))
             {
+                screen = settingsBack;
             }
+
+            // The music keeps playing, the game waits
+            audio.update();
+
+            renderer.beginFrame();
+            renderer.drawSettings(settings, settingsRow);
+            renderer.endFrame();
+            continue;
+        }
+
+        if (screen == "title")
+        {
+            dropTyping();
 
             bool start = false;
 
@@ -363,20 +571,75 @@ static void runWindowGame()
                 }
             }
 
+            if (keys.s)
+            {
+                settingsBack = "title";
+                settingsRow = 0;
+                screen = "settings";
+            }
+
+            if (keys.escape)
+            {
+                quit = true;
+            }
+
             // A new run starts with an empty log
             if (start)
             {
                 renderer.clearLog();
-                onTitle = false;
+                screen = "game";
             }
 
             // The game's sounds wait until the run starts
             audio.playMusic(musicFor(game, true));
             audio.update();
 
-            BeginDrawing();
+            renderer.beginFrame();
             renderer.drawTitle(game.lastEnding, hasSave);
-            EndDrawing();
+            renderer.endFrame();
+            continue;
+        }
+
+        if (screen == "paused")
+        {
+            dropTyping();
+
+            if (keys.escape)
+            {
+                // The reveal waits a full line after the pause
+                nextRevealLine = GetTime() + REVEAL_LINE_SECONDS;
+                screen = "game";
+            }
+            else if (keys.s)
+            {
+                settingsBack = "paused";
+                settingsRow = 0;
+                screen = "settings";
+            }
+            else if (keys.m)
+            {
+                // The save holds the start of the act, the title continues from there
+                hasSave = game.continueGame();
+                screen = "title";
+            }
+            else if (keys.q)
+            {
+                quit = true;
+            }
+
+            // Turns, Astra and the reveal stop, the music keeps playing
+            audio.update();
+
+            renderer.beginFrame();
+            renderer.drawPause(game);
+            renderer.endFrame();
+            continue;
+        }
+
+        // Esc pauses every in-game screen, the typed line is kept
+        if (keys.escape)
+        {
+            screen = "paused";
             continue;
         }
 
@@ -392,7 +655,7 @@ static void runWindowGame()
         {
             // Back to the title, the save holds the next run
             hasSave = game.continueGame();
-            onTitle = true;
+            screen = "title";
         }
         else if (game.state == "reveal")
         {
@@ -420,14 +683,14 @@ static void runWindowGame()
             game.update();
         }
 
-        audio.playMusic(musicFor(game, onTitle));
+        audio.playMusic(musicFor(game, screen == "title"));
         audio.takeSounds(game);
         audio.update();
         renderer.takeMessages(game);
 
-        BeginDrawing();
+        renderer.beginFrame();
         renderer.draw(game);
-        EndDrawing();
+        renderer.endFrame();
     }
 
     audio.unload();

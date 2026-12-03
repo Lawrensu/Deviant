@@ -25,7 +25,7 @@ Deviant/
   Deviant.sln
   Deviant/
     Deviant.vcxproj
-    main.cpp              # entry point: the window, --text for the console game, or --demo <concept>
+    main.cpp              # entry point: the window and its screens, --text for the console game, or --demo <concept>
     demo/
       Demo.h/.cpp         # console demo of each assessed concept, run with --demo <concept>
     structures/
@@ -52,9 +52,10 @@ Deviant/
       Game.h/.cpp         # state, resources, turn loop, detection, reveal, endings
       Save.h/.cpp         # save file and edit check
       Sandbox.h/.cpp      # files written into the game folder
+      Settings.h/.cpp     # volumes and display, saved apart from the run
     render/
       AsciiArt.h/.cpp     # image to ASCII converter, the art both kinds share
-      Renderer.h/.cpp     # draws every screen
+      Renderer.h/.cpp     # draws every screen, scaled to the window
     audio/
       Audio.h/.cpp        # music for each screen, sound effects and voice lines
     assets/
@@ -73,6 +74,7 @@ Deviant/
 Runtime folders, beside the executable:
 - `assets/`: Copied from `Deviant/assets/` after every build, the game reads its images, fonts and audio from here
 - `save/deviant.sav`: The save file
+- `save/settings.cfg`: The player's settings, separate from the save
 - `files/`: Clue, lore and ending files the player opens from outside the game, listed under File Formats
 
 
@@ -549,7 +551,28 @@ public:
     bool writeFile(const std::string& name, const std::string& text);  // only inside files/, false when it cannot be written
     bool exists(const std::string& name) const;
 };
+
+// Player settings, apart from the save: they belong to the player, not the run
+const int DISPLAY_MODES = 4;       // 0: 1280 x 720, 1: 1600 x 900, 2: 1920 x 1080 (all windowed), 3: fullscreen
+const int VOLUME_STEP = 10;
+
+class Settings {
+public:
+    int musicVolume;               // 0 to 100
+    int soundVolume;               // 0 to 100, sound effects and voice lines
+    int displayMode;               // 0 to DISPLAY_MODES - 1
+    Settings();                    // defaults: music 70, sound 80, display 0
+    bool load();                   // save/settings.cfg, false when missing, unknown keys ignored, a bad or out of range value keeps the default
+    bool write();                  // creates save/ if needed, false when it cannot write
+    static std::string displayName(int mode);   // "Windowed 1280 x 720", "Windowed 1600 x 900", "Windowed 1920 x 1080", "Fullscreen"
+    static int displayWidth(int mode);          // 1280, 1600, 1920, 0 for fullscreen
+    static int displayHeight(int mode);         // 720, 900, 1080, 0 for fullscreen
+private:
+    std::string path();            // save/settings.cfg in the game folder
+};
 ```
+
+- `Game` knows nothing of `Settings`, pause or the screens, they live in `main.cpp`, `Renderer` and `Audio`
 
 
 ## `render/`
@@ -576,9 +599,14 @@ public:
     void unload();
     void takeMessages(Game& game);               // new lines from Game::messages into the log, long lines wrap
     void clearLog();                             // when a run starts from the title
+    void beginFrame();                           // start drawing into the 1280 x 720 render texture
+    void endFrame();                             // scale the texture to the window and show it
     void drawTitle(const std::string& lastEnding, bool hasSave);
     void draw(const Game& game);                 // art panel, status bar, side panel, message log, input line, or the ending screen
+    void drawSettings(const Settings& settings, int row);  // the three rows, row is the selected one
+    void drawPause(const Game& game);            // the game darkened, a box with the save note and the options
 private:
+    RenderTexture2D target;                      // the 1280 x 720 picture before it is scaled
     Font textFont, monoFont, artFont;            // Geist, Geist Mono, Geist Mono small for the art
     AsciiConverter converter;
     AsciiArt titleArt, logoArt, gameOverArt, fableArt, astraArt, actArt[6], endingContainedArt, endingEscapedArt;
@@ -586,6 +614,8 @@ private:
     std::string fitSidePanel(const std::string& path);  // a long path keeps its end after "..."
     AsciiArt loadArt(const std::string& fileName, float maxWidth, float maxHeight);  // an image from assets/images, converted
     AsciiArt loadTextArt(const std::string& fileName);  // a text file from assets/art, cut to the art panel
+    void drawControls(const std::string& text);  // one dim line level with the input line, shrinks to fit the side panel
+    std::string pauseSaveNote(const Game& game); // what the save holds, by the game's state
 };
 ```
 
@@ -601,6 +631,30 @@ Screens drawn by `draw`, picked by `Game::state`:
 - Final battle: The final battle art
 - Ending: The ending's art, the report file's name and the last lines, no status bar
 
+Scaling:
+- Every screen is drawn at 1280 x 720 into the render texture `target`, so the layout is the same at every window size
+- `beginFrame` starts drawing into `target`, `endFrame` draws it to the window
+	- The scale is the smaller of window width / 1280 and window height / 720, so the picture is the largest 16:9 one that fits
+	- The picture is centred on a black background, the spare sides are black bars
+	- The texture is drawn flipped, since render textures are upside down, and filtered bilinearly
+
+Screens drawn by `Renderer`, picked by `main.cpp`:
+- Settings (`drawSettings`): The dimmed title art, then Music volume and Sound effects volume as a bar of cells, and Display as `< name >`, the selected row is marked and bright
+- Pause (`drawPause`): `draw` for the game underneath, a dark overlay, then a box with PAUSED, the note from `pauseSaveNote` and the four options
+- `pauseSaveNote` text by state:
+	- Reveal: "The reveal is not saved. Continue starts again at the start of Act 3."
+	- Game over: "Your save holds the start of Act N. Continue starts there."
+	- Either ending: "The ending is saved. The next run starts at Act 1."
+	- Otherwise: "Your save holds the start of Act N. Leaving now loses everything since then."
+- Controls on every screen, `drawControls` for the in-game ones, the others draw their own lines:
+	- Title: C Continue and N New game with a save, else Enter New game, then S Settings and Esc Quit
+	- Exploring and final battle: Enter run command, help commands, Esc pause
+	- Game over: Enter reload, Esc pause
+	- Reveal: Esc pause
+	- Ending: Enter title, Esc pause
+	- Settings: Up Down select, Left Right change, Esc back
+	- Pause: Esc Resume, S Settings, M Main menu, Q Quit game
+
 
 ## `audio/`
 
@@ -612,13 +666,16 @@ public:
     void playMusic(const std::string& name);  // only asks for a track, update fades to it, a missing name fades to silence
     void takeSounds(Game& game);     // Game::sounds: effects play now, voice lines wait in voices
     void update();                   // once a frame: fade and feed the music, start the next voice line when the last ends
+    void setVolumes(int music, int sound);  // the settings, 0 to 100 each, set at start up and after every change
     bool voiceBusy();                // a voice line is playing or waiting, the reveal waits for it
 private:
     HashTable<Sound> sounds;         // file name to loaded effect or voice line
     HashTable<Music> music;          // file name to music stream
     std::string currentMusic;        // the track playing now
     std::string nextMusic;           // the track asked for
-    float musicVolume;               // 0 to 1
+    float musicVolume;               // 0 to 1, the fade
+    float musicLevel;                // 0 to 1, the music setting, scales the fade
+    float soundLevel;                // 0 to 1, the sound setting, for effects and voice lines
     Queue<std::string> voices;       // voice lines waiting, so two never overlap
     std::string playingVoice;
 };
@@ -626,8 +683,27 @@ private:
 
 - Game logic never calls raylib, it only queues names in `Game::sounds`, so text mode and the demos stay silent
 - `main.cpp` picks the music for each screen: title, Act 1 to 3, reveal, final battle, ending
+- Volumes: `setVolumes` turns the settings into `musicLevel` and `soundLevel`, the music plays at the fade times `musicLevel`, effects and voice lines at `soundLevel`
 - Fades: A new track fades the old one out over 1.5 seconds, then fades in over 1.5 seconds, the first track only fades in
 - Each file sits in the subfolder its name starts with: `music_` in `bgm/`, `sfx_` in `sfx/`, `fable_` in `fable/`, `astra_` in `astra/`
+
+
+## `main.cpp`
+
+The window game (`runWindowGame`) is a loop over four screens held in one string, `Game::state` only matters on `"game"`:
+- `"title"`: C continue, N new game (Enter when there is no save), S opens the settings, Esc quits
+- `"game"`: The run, drawn by `Renderer::draw`, Esc switches to `"paused"` and keeps the typed line
+- `"paused"`: Turns, Astra and the reveal do not run, the music keeps playing
+	- Esc resumes, the reveal's next line waits a full line (0.4 seconds)
+	- S opens the settings, M goes to the title after reading the save again, Q quits
+- `"settings"`: `settingsBack` holds the screen it returns to, `settingsRow` the selected row, Esc or Enter go back
+
+Setup and helpers:
+- `SetExitKey(KEY_NULL)`: Esc no longer closes the window, the close button, Q in the pause menu and Esc on the title end the loop
+- At start up: `Settings::load`, `applyDisplay`, then `Audio::setVolumes` after the audio loads
+- `applyDisplay`: Fullscreen sizes the window to the monitor and toggles fullscreen, a windowed mode leaves fullscreen, sets the size and centres the window
+- `updateSettings`: Up and Down move the row, Left and Right step a volume by `VOLUME_STEP` (kept from 0 to 100) or move the display mode (wraps around), then `Audio::setVolumes` and `Settings::write`
+- Every screen draws between `Renderer::beginFrame` and `Renderer::endFrame`
 
 
 ---
@@ -662,6 +738,19 @@ checksum=23130
 	- A reload does not rewrite an edited save, so it is noticed on every load until the next act writes a clean one
 - Missing save or `save/` folder: New game, the folder is created on the next write
 - Locked or read only save: The game goes on and tells the player it could not save
+
+Settings file (`save/settings.cfg`), one `key=value` per line, no checksum:
+
+```text
+music_volume=70
+sound_volume=80
+display_mode=0
+```
+
+- Written after every change in the settings, separate from the save, so a new game, a reload or an ending does not touch it
+- `music_volume` and `sound_volume`: 0 to 100, `display_mode`: 0 to 3 (0 is 1280 x 720, 1 is 1600 x 900, 2 is 1920 x 1080, 3 is fullscreen)
+- Missing file, unknown key, or a value that is not a whole number in range: The default is kept (70, 80, 0)
+- Locked or read only file: The game goes on, the change lasts until the game closes
 
 Sandbox files (`files/`): Plain text, rewritten each time
 - `not_part_of_the_evaluation.txt`: Written when Act 2 starts, holds the order of Task 4's chain

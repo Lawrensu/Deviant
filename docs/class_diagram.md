@@ -45,6 +45,7 @@ classDiagram
     class Parser
     class Save
     class Sandbox
+    class Settings
     class Renderer
     class AsciiConverter
     class Audio
@@ -83,6 +84,8 @@ classDiagram
     Save ..> Sandbox : gameFolder
     Renderer --> Game : draws
     Renderer --> AsciiConverter
+    Renderer --> Settings : draws
+    Settings ..> Sandbox : gameFolder
     Audio --> Game : plays its sounds
     Audio *-- HashTable : sounds and music
     Audio *-- Queue : voices
@@ -549,4 +552,48 @@ classDiagram
     Game --> Command : invoker, execute and undo
     Command --> Game : receiver
     Game *-- DoublyLinkedList : history
+```
+
+# Settings
+
+```mermaid
+classDiagram
+    class Settings {
+        +int musicVolume
+        +int soundVolume
+        +int displayMode
+        +load() bool
+        +write() bool
+        +displayName(mode)$ string
+        +displayWidth(mode)$ int
+        +displayHeight(mode)$ int
+        -path() string
+    }
+    class Sandbox {
+        +gameFolder()$ string
+    }
+    class Renderer {
+        -RenderTexture2D target
+        +beginFrame() void
+        +endFrame() void
+        +drawSettings(settings, row) void
+        +drawPause(game) void
+    }
+    class Audio {
+        -float musicLevel
+        -float soundLevel
+        +setVolumes(music, sound) void
+    }
+    class Game
+    class main {
+        +runWindowGame() void
+    }
+
+    Settings ..> Sandbox : gameFolder
+    Renderer --> Settings : draws
+    Renderer --> Game : draws the game under the pause
+    main *-- Settings : load, change and write
+    main --> Renderer : beginFrame, draw, endFrame
+    main --> Audio : setVolumes
+    main --> Game : unaware of pause and settings
 ```

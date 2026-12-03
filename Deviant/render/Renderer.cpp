@@ -6,6 +6,8 @@
 #include "../game/Sandbox.h"
 
 // Layout of the 1280 x 720 window, in pixels
+const int VIRTUAL_WIDTH = 1280;   // every screen is drawn at this size, then scaled to the window
+const int VIRTUAL_HEIGHT = 720;
 const float ART_X = 16;
 const float ART_Y = 48;
 const float ART_WIDTH = 840;
@@ -25,6 +27,9 @@ const Color BACKGROUND = { 8, 8, 8, 255 };
 const Color DIM = { 90, 90, 90, 255 };
 const Color TEXT = { 200, 200, 200, 255 };
 const Color ART = { 170, 170, 170, 255 };
+
+const int VOLUME_CELLS = 10;   // cells in a volume bar
+const float CONTROLS_MIN_SIZE = 12;   // the in-game controls line shrinks to fit, but not below this
 
 // The full path of a file in the assets folder beside the executable
 static std::string assetPath(const std::string& folder, const std::string& fileName)
@@ -48,10 +53,87 @@ static Color stageColor(const std::string& stage)
     return Color{ 90, 200, 120, 255 };
 }
 
-Renderer::Renderer() : textFont(), monoFont(), artFont(), artCharWidth(6) {}
+// Wrap text at spaces so every line fits maxWidth, lines are separated by '\n'
+static std::string wrapText(const Font& font, const std::string& text, float size, float maxWidth)
+{
+    std::string result = "";
+    std::string line = "";
+    size_t start = 0;
+
+    while (start <= text.size())
+    {
+        size_t space = text.find(' ', start);
+
+        if (space == std::string::npos)
+        {
+            space = text.size();
+        }
+
+        std::string word = text.substr(start, space - start);
+        std::string attempt = word;
+
+        if (!line.empty())
+        {
+            attempt = line + " " + word;
+        }
+
+        // Start a new line when the word does not fit, a single long word stays as it is
+        if (!line.empty() && MeasureTextEx(font, attempt.c_str(), size, 0).x > maxWidth)
+        {
+            result = result + line + "\n";
+            line = word;
+        }
+        else
+        {
+            line = attempt;
+        }
+
+        start = space + 1;
+    }
+
+    return result + line;
+}
+
+// A volume as a bar of cells and the number, like [#######   ] 70
+static std::string volumeBar(int volume)
+{
+    int filled = (volume + 5) / 10;
+
+    if (filled < 0)
+    {
+        filled = 0;
+    }
+
+    if (filled > VOLUME_CELLS)
+    {
+        filled = VOLUME_CELLS;
+    }
+
+    std::string bar = "[";
+
+    for (int i = 0; i < VOLUME_CELLS; i++)
+    {
+        if (i < filled)
+        {
+            bar = bar + "#";
+        }
+        else
+        {
+            bar = bar + " ";
+        }
+    }
+
+    return bar + "] " + std::to_string(volume);
+}
+
+Renderer::Renderer() : target(), textFont(), monoFont(), artFont(), artCharWidth(6) {}
 
 void Renderer::load()
 {
+    // Everything is drawn here at 1280 x 720, endFrame scales it to the window
+    target = LoadRenderTexture(VIRTUAL_WIDTH, VIRTUAL_HEIGHT);
+    SetTextureFilter(target.texture, TEXTURE_FILTER_BILINEAR);
+
     // A missing font falls back to raylib's default font
     std::string text = assetPath("fonts", "Geist-Regular.ttf");
     std::string mono = assetPath("fonts", "GeistMono-Regular.ttf");
@@ -84,6 +166,42 @@ void Renderer::unload()
     UnloadFont(textFont);
     UnloadFont(monoFont);
     UnloadFont(artFont);
+    UnloadRenderTexture(target);
+}
+
+void Renderer::beginFrame()
+{
+    BeginTextureMode(target);
+}
+
+void Renderer::endFrame()
+{
+    EndTextureMode();
+
+    BeginDrawing();
+    ClearBackground(BLACK);
+
+    // The largest 16:9 picture that fits the window, centred, black bars on the spare sides
+    float scaleX = (float)GetScreenWidth() / VIRTUAL_WIDTH;
+    float scaleY = (float)GetScreenHeight() / VIRTUAL_HEIGHT;
+    float scale = scaleX;
+
+    if (scaleY < scale)
+    {
+        scale = scaleY;
+    }
+
+    float width = VIRTUAL_WIDTH * scale;
+    float height = VIRTUAL_HEIGHT * scale;
+    float left = (GetScreenWidth() - width) / 2;
+    float top = (GetScreenHeight() - height) / 2;
+
+    // Render textures are upside down, so the source height is negative
+    Rectangle source = { 0, 0, (float)VIRTUAL_WIDTH, -(float)VIRTUAL_HEIGHT };
+    Rectangle destination = { left, top, width, height };
+    DrawTexturePro(target.texture, source, destination, Vector2{ 0, 0 }, 0, WHITE);
+
+    EndDrawing();
 }
 
 AsciiArt Renderer::loadArt(const std::string& fileName, float maxWidth, float maxHeight)
@@ -223,13 +341,147 @@ void Renderer::drawTitle(const std::string& lastEnding, bool hasSave)
     {
         drawText("C   Continue", 540, y, TEXT);
         drawText("N   New game", 540, y + 32, TEXT);
+        y = y + 64;
     }
     else
     {
         drawText("Enter   New game", 540, y, TEXT);
+        y = y + 32;
     }
 
-    drawText("Esc   Quit", 540, y + 64, DIM);
+    drawText("S   Settings", 540, y, TEXT);
+    drawText("Esc   Quit", 540, y + 32, DIM);
+}
+
+void Renderer::drawSettings(const Settings& settings, int row)
+{
+    ClearBackground(BACKGROUND);
+
+    // Same dimmed title art as the title screen
+    drawArt(titleArt, 0, 0, 1280, 720, Color{ 45, 45, 45, 255 });
+
+    float labelX = 340;
+    float valueX = 700;
+    float y = 200;
+
+    drawText("SETTINGS", labelX, y, RAYWHITE);
+    y = y + 80;
+
+    std::string labels[3] = { "Music volume", "Sound effects volume", "Display" };
+    std::string values[3] = {
+        volumeBar(settings.musicVolume),
+        volumeBar(settings.soundVolume),
+        "< " + Settings::displayName(settings.displayMode) + " >"
+    };
+
+    for (int i = 0; i < 3; i++)
+    {
+        // The selected row is marked and bright
+        Color color = DIM;
+        std::string marker = "  ";
+
+        if (i == row)
+        {
+            color = TEXT;
+            marker = "> ";
+        }
+
+        drawText(marker + labels[i], labelX - 24, y, color);
+
+        // The bars use the mono font so the cells line up
+        if (i < 2)
+        {
+            DrawTextEx(monoFont, values[i].c_str(), Vector2{ valueX, y + 2 }, MONO_SIZE, 0, color);
+        }
+        else
+        {
+            drawText(values[i], valueX, y, color);
+        }
+
+        y = y + 48;
+    }
+
+    drawText("Up Down  select     Left Right  change     Esc  back", labelX - 24, 600, DIM);
+}
+
+std::string Renderer::pauseSaveNote(const Game& game)
+{
+    std::string act = std::to_string(game.act);
+
+    if (game.state == "reveal")
+    {
+        return "The reveal is not saved. Continue starts again at the start of Act 3.";
+    }
+
+    if (game.state == "game_over")
+    {
+        return "Your save holds the start of Act " + act + ". Continue starts there.";
+    }
+
+    if (game.state == "ending_contained" || game.state == "ending_escaped")
+    {
+        return "The ending is saved. The next run starts at Act 1.";
+    }
+
+    return "Your save holds the start of Act " + act + ". Leaving now loses everything since then.";
+}
+
+void Renderer::drawPause(const Game& game)
+{
+    // The game stays visible underneath, darkened
+    draw(game);
+    DrawRectangle(0, 0, VIRTUAL_WIDTH, VIRTUAL_HEIGHT, Color{ 0, 0, 0, 200 });
+
+    float boxWidth = 560;
+    float padding = 40;
+    std::string note = wrapText(textFont, pauseSaveNote(game), TEXT_SIZE, boxWidth - 2 * padding);
+
+    // Count the note's lines to size the box
+    int noteLines = 1;
+
+    for (size_t i = 0; i < note.size(); i++)
+    {
+        if (note[i] == '\n')
+        {
+            noteLines++;
+        }
+    }
+
+    float boxHeight = (float)(32 + 48 + noteLines * 24 + 32 + 4 * 32 + 24);
+    float boxX = (VIRTUAL_WIDTH - boxWidth) / 2;
+    float boxY = (VIRTUAL_HEIGHT - boxHeight) / 2;
+
+    DrawRectangle((int)boxX, (int)boxY, (int)boxWidth, (int)boxHeight, BACKGROUND);
+    DrawRectangleLines((int)boxX, (int)boxY, (int)boxWidth, (int)boxHeight, DIM);
+
+    float x = boxX + padding;
+    float y = boxY + 32;
+
+    drawText("PAUSED", x, y, RAYWHITE);
+    y = y + 48;
+
+    // The note, one line at a time
+    size_t start = 0;
+
+    while (start <= note.size())
+    {
+        size_t end = note.find('\n', start);
+
+        if (end == std::string::npos)
+        {
+            end = note.size();
+        }
+
+        drawText(note.substr(start, end - start), x, y, DIM);
+        y = y + 24;
+        start = end + 1;
+    }
+
+    y = y + 32;
+    drawText("Esc   Resume", x, y, TEXT);
+    drawText("S   Settings", x, y + 32, TEXT);
+    drawText("M   Main menu", x, y + 64, TEXT);
+    drawText("Q   Quit game", x, y + 96, TEXT);
 }
 
 void Renderer::draw(const Game& game)
@@ -302,6 +554,38 @@ void Renderer::draw(const Game& game)
     {
         drawInput(game);
     }
+
+    // The controls for this screen
+    if (game.state == "game_over")
+    {
+        drawControls("Enter  reload     Esc  pause");
+    }
+    else if (game.state == "reveal")
+    {
+        drawControls("Esc  pause");
+    }
+    else
+    {
+        drawControls("Enter  run command     help  commands     Esc  pause");
+    }
+}
+
+// One dim line at the bottom of the side panel, level with the input line. The side panel
+// content ends well above it, and the log ends at LOG_Y + 10 lines = 662, above the input line
+void Renderer::drawControls(const std::string& text)
+{
+    // Shrink the text until it fits the side panel's width
+    float size = MONO_SIZE;
+
+    while (size > CONTROLS_MIN_SIZE && MeasureTextEx(textFont, text.c_str(), size, 0).x > SIDE_WIDTH)
+    {
+        size = size - 1;
+    }
+
+    Vector2 measured = MeasureTextEx(textFont, text.c_str(), size, 0);
+    float y = INPUT_Y + (MONO_SIZE - measured.y) / 2;
+
+    DrawTextEx(textFont, text.c_str(), Vector2{ SIDE_X, y }, size, 0, DIM);
 }
 
 void Renderer::drawEnding(const Game& game)
@@ -331,7 +615,7 @@ void Renderer::drawEnding(const Game& game)
     drawText(fileName, SIDE_X, ART_Y + 112, TEXT);
 
     drawLog();
-    DrawTextEx(monoFont, "Press Enter to return to the title", Vector2{ ART_X, INPUT_Y }, MONO_SIZE, 0, TEXT);
+    drawControls("Enter  title     Esc  pause");
 }
 
 void Renderer::drawArt(const AsciiArt& art, float x, float y, float width, float height, Color color)

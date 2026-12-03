@@ -68,10 +68,6 @@ Core commands:
 
 After a game over, Enter reloads. After an ending, Enter returns to the title.
 
-## Settings and pause
-
-Coming soon
-
 
 ---
 

@@ -30,6 +30,8 @@ Player:
 - Spend privilege to unlock a locked directory or file
 - Rewind the last action
 - Quit, the save keeps the start of the current act
+- Pause on any in-game screen, then resume, open the settings, return to the main menu or quit the game
+- Change the music volume, the sound effects volume and the display in the settings, from the title or from the pause menu
 - Open the files the game writes into its folder, from outside the game
 
 Fable:
@@ -53,6 +55,8 @@ Harness (system):
 - Write clue, lore and ending files into the game folder
 - Save at the start of every act and after every reload, so the save always holds the start of the current act
 - Play music for each screen, sound effects and voice lines, in the window only
+- Draw every screen at 1280 x 720 and scale it to the window, keeping 16:9 with black bars
+- Keep the settings in their own file, apart from the run's save
 - Notice an edited save file, and count reloads after a game over
 - Replay the incident log at the reveal
 - Pick the ending from the final battle
@@ -70,6 +74,7 @@ The player cannot:
 - Rewind a submitted chain, since a broken barrier stays broken
 - Rewind past the start of the current act
 - Reach anything outside the game folder, the game never reads or writes there
+- Act while the game is paused or in the settings, turns, Astra and the reveal wait
 
 
 ## Flows
@@ -78,10 +83,21 @@ The player cannot:
 	- Show the last ending
 	- If there is a save: The player picks continue (C) or new (N), else Enter starts a new game
 - Window
-	- The player types a command, Enter hands it to their turn, Esc or quit closes the game
+	- The player types a command, Enter hands it to their turn, quit closes the game
 	- After a game over, Enter reloads
 	- After an ending, Enter returns to the title
 	- Music follows the screen, voice lines play one at a time, a missing audio file is silent
+	- Every screen is drawn at 1280 x 720 and scaled to fit the window, keeping 16:9 with black bars, so the layout is the same at every size
+	- Esc does not close the window, it pauses (see Pause), on the title it quits
+	- The window's close button always closes the game
+- Controls shown on screen
+	- Title: C continue and N new game when there is a save, else Enter new game, then S settings and Esc quit
+	- Exploring: Enter run command, help commands, Esc pause
+	- Game over: Enter reload, Esc pause
+	- Reveal: Esc pause
+	- Ending: Enter title, Esc pause
+	- Settings: Up Down select, Left Right change, Esc back
+	- Pause: Esc resume, S settings, M main menu, Q quit game
 - New game
 	- Start Act 1 at the root directory, with the starting tokens and privilege, at Hidden
 	- Create the save file, the last ending and the reload count carry over from the last run
@@ -124,6 +140,29 @@ The player cannot:
 	- Fable guards every directory, Astra hunts from the first turn, and the player starts at Hunted
 	- If the player breaks every final barrier: Escaped ending
 	- If the player is caught or runs out of tokens: Contained ending, there is no reload
+- Pause
+	- Esc on any in-game screen (exploring, game over, reveal, final battle, endings) opens the pause menu, the line being typed is kept
+	- Turns, Astra and the reveal stop, the music keeps playing
+	- The menu shows a note on what is saved, then the options
+		- Esc: Resume, the reveal waits a full line before its next one
+		- S: Open the settings, Esc or Enter there returns to the pause menu
+		- M: Return to the main menu, the title reads the save again, so Continue starts the saved act from its start
+		- Q: Quit the game, the save keeps the start of the current act
+	- The save note depends on the screen
+		- Reveal: "The reveal is not saved. Continue starts again at the start of Act 3."
+		- Game over: "Your save holds the start of Act N. Continue starts there."
+		- Ending: "The ending is saved. The next run starts at Act 1."
+		- Exploring and final battle: "Your save holds the start of Act N. Leaving now loses everything since then."
+- Settings
+	- Opened from the title (S) or from the pause menu (S), Esc or Enter returns to the screen it was opened from
+	- Up and Down pick a row, Left and Right change it at once
+		- Music volume: 0 to 100 in steps of 10
+		- Sound effects volume: 0 to 100 in steps of 10, voice lines follow it
+		- Display: Windowed 1280 x 720, Windowed 1600 x 900, Windowed 1920 x 1080 or Fullscreen, Left and Right wrap around
+	- Every change applies at once and is written to `save/settings.cfg`
+	- The settings belong to the player, not the run: A new game, a reload or an ending leaves them as they are
+	- A missing file, a missing key or a bad value keeps the default: Music 70, sound effects 80, Windowed 1280 x 720
+	- If the file cannot be written: The game goes on, the change lasts until the game closes
 - Ending
 	- Write the ending file into the game folder
 	- The save becomes the start of a new run that remembers the ending, the reload count carries over
