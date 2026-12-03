@@ -47,7 +47,7 @@ In the game:
 - Type a command and press Enter
 - `help` lists the commands
 - Views are free and do not use your turn
-- The side panel shows a hint under NEXT STEP
+- The right column shows a hint under NEXT STEP
 - `cd` shows what is in the new directory, with a "Try:" line of suggested commands
 - PgUp and PgDn, or the mouse wheel, scroll back through the last 200 message lines, 8 are shown at a time
 - A new message jumps back to the newest lines

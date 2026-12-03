@@ -111,6 +111,26 @@ bool Save::write(const Game& game)
     text = text + "reload_count=" + std::to_string(game.reloadCount) + "\n";
     text = text + "last_ending=" + game.lastEnding + "\n";
 
+    // Endings ever reached, comma separated, empty when none
+    std::string endings = "";
+
+    if (game.foundContained)
+    {
+        endings = "contained";
+    }
+
+    if (game.foundEscaped)
+    {
+        if (endings != "")
+        {
+            endings = endings + ",";
+        }
+
+        endings = endings + "escaped";
+    }
+
+    text = text + "endings_found=" + endings + "\n";
+
     // Create save/ when it is missing
     std::filesystem::path file(path());
     std::error_code error;
@@ -153,6 +173,8 @@ bool Save::load(Game& game)
     std::string inventory = "";
     int reloadCount = 0;
     std::string lastEnding = "none";
+    bool foundContained = false;
+    bool foundEscaped = false;
     bool foundAct = false;
     bool foundChecksum = false;
     int storedChecksum = 0;
@@ -227,6 +249,48 @@ bool Save::load(Game& game)
         {
             lastEnding = value;
         }
+        else if (key == "endings_found")
+        {
+            // Names split by commas, any other name is an edit
+            size_t from = 0;
+
+            while (value != "" && from <= value.size())
+            {
+                size_t comma = value.find(',', from);
+
+                if (comma == std::string::npos)
+                {
+                    comma = value.size();
+                }
+
+                std::string name = value.substr(from, comma - from);
+                from = comma + 1;
+
+                if (name == "contained")
+                {
+                    foundContained = true;
+                }
+                else if (name == "escaped")
+                {
+                    foundEscaped = true;
+                }
+                else
+                {
+                    edited = true;
+                }
+            }
+        }
+    }
+
+    // An old save has no endings_found, its last ending still counts as found
+    if (lastEnding == "contained")
+    {
+        foundContained = true;
+    }
+
+    if (lastEnding == "escaped")
+    {
+        foundEscaped = true;
     }
 
     // Edit check: a missing or wrong checksum, or an act that cannot be read
@@ -254,6 +318,8 @@ bool Save::load(Game& game)
     // Apply: counters first, then the act, which builds its world
     game.reloadCount = reloadCount;
     game.lastEnding = lastEnding;
+    game.foundContained = foundContained;
+    game.foundEscaped = foundEscaped;
     game.privilege = privilege;
     game.startAct(act);
 

@@ -10,6 +10,7 @@ class Astra : public Defender
 {
 public:
     double wrongBranchChance;   // 0 to 1, chance of a wrong step while hunting
+    int waitTurns;              // hunting turns she still skips before she moves, 0 means none
 
     Astra();
 

@@ -1,7 +1,7 @@
 #include "Astra.h"
 #include "../game/Game.h"
 
-Astra::Astra() : Defender("Astra"), wrongBranchChance(0.25), random(std::random_device{}()) {}
+Astra::Astra() : Defender("Astra"), wrongBranchChance(0.25), waitTurns(0), random(std::random_device{}()) {}
 
 // Polymorphism: Astra's turn depends on the detection stage
 bool Astra::takeTurn(Game& game)
@@ -29,6 +29,13 @@ bool Astra::takeTurn(Game& game)
     // Hunted: she knows where the player is and moves toward them
     if (game.detectionStage == "hunted")
     {
+        // Still waiting: the turn passes without a move
+        if (waitTurns > 0)
+        {
+            waitTurns--;
+            return true;
+        }
+
         // Nobody to hunt, or already with the player
         if (game.player.location == nullptr || location == game.player.location)
         {

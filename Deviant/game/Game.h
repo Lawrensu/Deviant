@@ -18,6 +18,7 @@ class Command;
 const int CHAIN_LIMIT = 4;
 const int STARTING_TOKENS = 72;   // Act 1 about 2.0x a first-time run (36 tokens)
 const int STARTING_PRIVILEGE = 0;
+const int ENDING_COUNT = 2;   // "contained" and "escaped"
 
 // The game state, resources, actors and turn loop
 // Invoker of the Command pattern: perform runs a command, rewind undoes the last one
@@ -49,6 +50,8 @@ public:
     Sandbox sandbox;
     int reloadCount;                      // reloads after a game over, across every run
     std::string lastEnding;               // "none", "contained" or "escaped", the next run changes after an ending
+    bool foundContained;                  // the Contained ending was reached in any run, kept in the save
+    bool foundEscaped;                    // the Escaped ending was reached in any run, kept in the save
 
     Game();
 
@@ -84,6 +87,12 @@ public:
 
     // Say what is in the current directory, what ls shows, also shown after every move
     void showDirectory();
+
+    // How many different endings were ever reached, 0 to ENDING_COUNT
+    int endingsFound() const;
+
+    // The name shown for an ending: "Bad Ending" for contained, "True Ending" for escaped, "" otherwise
+    std::string endingLabel(const std::string& ending) const;
 
     // A short hint for what to do next, up to 2 lines, empty when there is none
     std::string nextStep() const;

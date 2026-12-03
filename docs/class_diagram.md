@@ -123,6 +123,7 @@ classDiagram
     }
     class Astra {
         +double wrongBranchChance
+        +int waitTurns
         -mt19937 random
         +takeTurn(game) bool
         -randomNeighbour(from, avoid) Directory*
@@ -266,7 +267,7 @@ classDiagram
     OpenFileCommand --> SinglyLinkedList : pushBack
     AddFragmentCommand --> SinglyLinkedList : remove
     Renderer ..> SinglyLinkedListIterator : lists the inventory and the log
-    Renderer *-- SinglyLinkedList : message log
+    Renderer *-- SinglyLinkedList : message log and subtitles
 ```
 
 
@@ -380,6 +381,8 @@ classDiagram
         +startAct(act) void
         +say(text) void
         +showDirectory() void
+        +endingsFound() int
+        +endingLabel(ending) string
         +nextStep() string
     }
     class Audio {
@@ -398,7 +401,7 @@ classDiagram
     Audio --> Game : dequeues sounds
     Queue o-- Process
 
-    note for Game "update(): dequeue the front actor, let it take its turn, enqueue it at the back\nAstra joins when Noticed, or from the first turn of the final battle"
+    note for Game "update(): dequeue the front actor, let it take its turn, enqueue it at the back\nAstra joins when Noticed, or from the start of the final battle where she waits 3 turns"
 ```
 
 
@@ -585,10 +588,14 @@ classDiagram
         -RenderTexture2D target
         -int logScroll
         -double transitionStart
+        -int ambientLevel
+        -SinglyLinkedList~string~ subtitles
         +beginFrame() void
         +endFrame() void
         +scrollLog(lines) void
         +startTransition(act) void
+        +drawTitle(game, hasSave) void
+        +draw(game) void
         +drawSettings(draft, row, changed) void
         +drawPause(game) void
     }

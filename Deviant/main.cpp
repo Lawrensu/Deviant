@@ -640,7 +640,7 @@ static void runWindowGame()
             audio.update();
 
             renderer.beginFrame();
-            renderer.drawTitle(game.lastEnding, hasSave);
+            renderer.drawTitle(game, hasSave);
             renderer.endFrame();
             continue;
         }

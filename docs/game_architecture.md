@@ -135,7 +135,7 @@ Runtime folders, beside the executable:
 
 - Application: Turn order, the actor at the front takes its turn, then rejoins at the back
 	- Also the lines and sounds waiting for the window, and the voice lines waiting in `Audio`, each shown or played in the order it happened
-- Why: Turns rotate first in first out, and an actor joins at the back when it becomes active (Astra when Noticed, or from the first turn of the final battle)
+- Why: Turns rotate first in first out, and an actor joins at the back when it becomes active (Astra when Noticed, or from the start of the final battle, where she waits 3 turns before she moves)
 
 
 ## Tree
@@ -439,7 +439,8 @@ private:
 class Astra : public Defender {
 public:
     bool takeTurn(Game& game) override;     // idle, patrol or hunt by detection stage
-    double wrongBranchChance;
+    double wrongBranchChance;               // 0.25, Game sets 0.5 in the final battle only
+    int waitTurns;                          // hunting turns she still skips before she moves, Game sets 3 in the final battle
 private:
     std::mt19937 random;                    // <random>
     Directory* randomNeighbour(Directory* from, Directory* avoid);  // parent or a child, for patrols and wrong branches
@@ -510,6 +511,8 @@ public:
     Sandbox sandbox;
     int reloadCount;                 // reloads after a game over, across every run
     std::string lastEnding;          // "none", "contained" or "escaped"
+    bool foundContained;             // the Contained ending was reached in any run, kept in the save
+    bool foundEscaped;               // the Escaped ending was reached in any run, kept in the save
 
     void newGame();                  // Act 1 with the starting resources, then save
     bool continueGame();             // load the save, false when there is none, an edited save starts at hunted
@@ -521,7 +524,9 @@ public:
     void startAct(int act);          // also empties the inventory and chain, adds the act's tokens and writes its file
     void say(const std::string& text);
     void showDirectory();            // the path, barrier, child directories and files, then a "Try:" line, what ls shows and every move ends with
-    std::string nextStep() const;    // a hint of up to 2 lines for the side panel, empty when there is none
+    int endingsFound() const;        // how many different endings were ever reached, 0 to ENDING_COUNT (2)
+    std::string endingLabel(const std::string& ending) const;  // "Bad Ending" for contained, "True Ending" for escaped, "" otherwise
+    std::string nextStep() const;    // a hint of up to 2 lines for NEXT STEP in the right column, empty when there is none
 private:
     DoublyLinkedList<std::string>::Iterator revealAt;  // the next incident log entry the reveal shows
     int revealStep;
@@ -597,29 +602,51 @@ public:
     std::string typing;                          // the line being typed, moved to Game::input on Enter
     void load();                                 // fonts and art after the window opens, every image converted once, every text art read once
     void unload();
-    void takeMessages(Game& game);               // new lines from Game::messages into the log, long lines wrap
+    void takeMessages(Game& game);               // new lines from Game::messages into the log, wrapped by measured pixel width, Fable and Astra lines also become subtitles
     void clearLog();                             // when a run starts from the title
     void scrollLog(int lines);                   // positive goes back to older lines, clamped to the history
     void startTransition(int act);               // fade in from black with a glitch, act 0 shows no title
     void beginFrame();                           // start drawing into the 1280 x 720 render texture
     void endFrame();                             // scale the texture to the window and show it, with the transition on top
-    void drawTitle(const std::string& lastEnding, bool hasSave);
-    void draw(const Game& game);                 // art panel, status bar, side panel, message log, input line, or the ending screen
+    void drawTitle(const Game& game, bool hasSave);  // the last ending with its name, endings found, then the menu
+    void draw(const Game& game);                 // three columns: log and input, scene art with defenders and subtitles, status and controls, or the ending screen
     void drawSettings(const Settings& draft, int row, bool changed);  // the three rows of the draft, row is the selected one, changed shows the not applied note
     void drawPause(const Game& game);            // the game darkened, a box with the save note and the options
 private:
     RenderTexture2D target;                      // the 1280 x 720 picture before it is scaled
-    Font textFont, monoFont, artFont;            // Geist, Geist Mono, Geist Mono small for the art
+    Font textFont, monoFont, artFont;            // Geist, Geist Mono, Geist Mono small for the title and logo art
+    Font sceneFont, bigFont;                     // Geist Mono smaller for the scene art, Geist large for the ending screen
+    float artCharWidth, sceneCharWidth;          // measured width of one character of artFont and sceneFont
     AsciiConverter converter;
     AsciiArt titleArt, logoArt, gameOverArt, fableArt, astraArt, actArt[6], endingContainedArt, endingEscapedArt;
     SinglyLinkedList<std::string> log;           // the last LOG_HISTORY (200) messages, the oldest drops from the head
+    SinglyLinkedList<std::string> subtitles;     // the last 4 lines said by Fable or Astra, oldest first
     int logScroll;                               // lines scrolled back, 0 is the newest, reset by a new line and clearLog
     double transitionStart;                      // GetTime() when the transition began
     int transitionAct;                           // the act named in the transition
-    std::string fitSidePanel(const std::string& path);  // a long path keeps its end after "..."
-    AsciiArt loadArt(const std::string& fileName, float maxWidth, float maxHeight);  // an image from assets/images, converted
-    AsciiArt loadTextArt(const std::string& fileName);  // a text file from assets/art, cut to the art panel
-    void drawControls(const std::string& text);  // one line level with the input line, shrinks to fit the side panel
+    int ambientLevel;                            // 0 none, 1 Act 3, 2 reveal, 3 final battle, set by every draw, 0 for the menus
+    int glitchLevel;                             // the level the burst timer was set for
+    double glitchNext, glitchEnd;                // GetTime() when the next burst may start, when the running burst ends
+    bool glitchActive;                           // a burst is running
+    std::string fitWidth(const std::string& path, float maxWidth);  // a long path keeps its end after "..."
+    AsciiArt loadArt(const std::string& fileName, float maxWidth, float maxHeight, float charWidth, float charHeight);  // an image from assets/images, converted to fit the space
+    AsciiArt loadTextArt(const std::string& fileName);  // a text file from assets/art, lines cut at 120 columns, drawScene shrinks it to the art frame
+    void drawScene(const AsciiArt& art, Color color);   // the scene art in the middle column's art frame
+    float drawWrapped(const std::string& text, float x, float y, float width, float pitch, Color color);  // wraps to a width, returns the y below the last line
+    int ambientLevelFor(const Game& game);       // the glitch level of a screen
+    void updateAmbient();                        // starts and ends the ambient bursts
+    void drawAmbientGlitch(float left, float top, float width, float height, float scale);  // slices of the finished picture shift sideways
+    void drawBand(int band, int bands, float shift, Color tint, float left, float top, float width, float scale);  // one slice of the picture
+    void addSubtitle(const std::string& message);       // keeps a line that starts with "Fable:" or "Astra:"
+    void drawSubtitles(float x, float y, float width, float bottom);  // the last lines, Fable blue and Astra red, the oldest left out when the space is short
+    void drawDefenders(const Game& game);        // Astra's location, Fable's blocked fragment, then the subtitles, under the art
+    void drawStatus(const Game& game, float& y); // act, tokens, privilege and detection with its stage
+    void drawRightColumn(const Game& game);      // NEXT STEP, status, location, barrier, inventory, chain
+    void drawDividers();                         // lines between the three columns and above the input line
+    void drawLog();                              // LOG_LINES lines of the log
+    void drawInput(const Game& game);            // the typed line at the bottom of the left column
+    void drawEnding(const Game& game);           // the ending screen
+    void drawControls(const std::string& text);  // the controls, one line each, the last at the bottom of the right column, shrinks to fit the column
     std::string pauseSaveNote(const Game& game); // what the save holds, by the game's state
 };
 ```
@@ -627,15 +654,25 @@ private:
 Where the art comes from:
 - Converted from images: The title background, the logo, game over, Fable and Astra
 - Drawn by hand as text: Acts 1 to 3, the reveal, the final battle and both endings
-- Both end as the same `AsciiArt`, so `drawArt` draws them the same way, centred in their space
-- The art panel holds about 140 columns by 42 rows, a longer line is cut and extra rows are dropped
+- Both end as the same `AsciiArt`, drawn centred in their space: `drawArt` for the title and logo, `drawScene` for the scene art in the middle column
+- The art frame is 500 x 300 pixels, converted images are fitted to it, a hand drawn line is cut at 120 columns and at most 80 rows are read, `drawScene` shrinks wider or taller art to fit
+
+Layout of the game screen, in the 1280 x 720 space, three columns with thin dividers:
+- Left, x 16 to 446, full height: `drawLog` shows `LOG_LINES` (29) lines at 22 pixels a line, `drawInput` is the line at the bottom, a line longer than the column shows its end
+	- Messages wrap by their measured pixel width in `takeMessages`, a wrapped line continues with a two space indent
+- Middle, x 470 to 970: The scene art in its frame on top, then `drawDefenders` below
+	- ASTRA: Her location, coloured by the detection stage, or "-" when she is not placed
+	- FABLE BLOCKS: The id of the fragment Fable blocks, or "-"
+	- SUBTITLES: The last 4 lines said by Fable or Astra (`SUBTITLE_KEEP`), Fable blue and Astra red, the oldest are left out when the space is short, the lines also stay in the log
+- Right, x 994 to 1264: `drawRightColumn` draws NEXT STEP (not in the reveal), status, location, barrier, inventory and chain, the controls end the column at the bottom
+	- The inventory is cut with "..." when it does not fit above the chain
 
 Screens drawn by `draw`, picked by `Game::state`:
 - Game over: The game over art
 - Exploring: Fable while the player is in her directory, else Astra while hunted, else the act's art
-- Reveal: The reveal art, the side panel shows how many actions the incident log holds
+- Reveal: The reveal art, the right column shows how many actions the incident log holds
 - Final battle: The final battle art
-- Ending: The ending's art, the report file's name and the last lines, no status bar
+- Ending: The ending's art in the middle column with a box over it holding the ending name, its label and N/2, the right column shows the ending and the report file's name, the log stays on the left, no status
 
 Scaling:
 - Every screen is drawn at 1280 x 720 into the render texture `target`, so the layout is the same at every window size
@@ -645,9 +682,9 @@ Scaling:
 	- The texture is drawn flipped, since render textures are upside down, and filtered bilinearly
 
 Log scrolling:
-- The log keeps `LOG_HISTORY` lines, `drawLog` shows `LOG_LINES` of them
+- The log keeps `LOG_HISTORY` lines, `drawLog` shows `LOG_LINES` (29) of them
 - `drawLog` skips the first size - LOG_LINES - logScroll lines with the iterator, then draws the next `LOG_LINES`
-- `main.cpp` reads the wheel (3 lines a notch) and PgUp, PgDn (8 lines) on the game screen and calls `scrollLog`
+- `main.cpp` reads the wheel (3 lines a notch) and PgUp, PgDn (`LOG_LINES`, 29 lines) on the game screen and calls `scrollLog`
 - While `logScroll` is above 0, `drawControls` shows "Scrolled up  PgDn or wheel to return"
 
 Transition:
@@ -656,6 +693,17 @@ Transition:
 - For the first `GLITCH_SECONDS` (0.4) the picture is drawn in 12 horizontal slices, each moved by a random sideways amount that shrinks to 0, with random flicker dimming
 - "ACT N" is drawn in the middle for the first second, fading out
 - Input is never blocked, the scissor keeps the glitch inside the scaled picture
+
+Ambient glitches:
+- `draw` sets `ambientLevel` from `ambientLevelFor`: 0 for Acts 1 and 2, game over and the endings, 1 for exploring in Act 3, 2 for the reveal, 3 for the final battle, the menus and the pause set 0
+- `endFrame` calls `updateAmbient` only after the transition ends, so no burst runs during it
+- A new level starts with a quiet time, then bursts alternate with quiet times, set by the constants at the top of `Renderer.cpp`, indexed by level (1, 2, 3):
+	- Quiet time between bursts: 12 to 20 seconds, 6 to 10 seconds, 3 to 6 seconds
+	- Burst length: 100 to 150 ms, 120 to 200 ms, 150 to 300 ms
+	- Slices moved at once, of the 24 slices of 30 pixels: 1 to 3, 2 to 5, 4 to 8
+	- Largest sideways shift: 6, 16 and 36 pixels
+- `drawAmbientGlitch` blacks out each chosen slice and draws it shifted, from level 3 (`GLITCH_SPLIT_LEVEL`) the slice is drawn twice additively, red and cyan, 4 pixels either side of the shift, and the whole picture dims for a frame one time in four
+- At level 3 `drawLog` also swaps a few characters of a line for one of `#%&@?/|*` during a burst
 
 Screens drawn by `Renderer`, picked by `main.cpp`:
 - Settings (`drawSettings`): The dimmed title art, then Music volume and Sound effects volume as a bar of cells, and Display as `< name >`, the selected row is marked and bright, a yellow "Changes not applied. Enter applies them." line shows when `changed` is true
@@ -746,15 +794,19 @@ detection=0
 inventory=
 reload_count=0
 last_ending=none
-checksum=25851
+endings_found=
+checksum=84705
 ```
 
 - Written at the start of every act with a world (1, 2, 3 and 5) and after every reload of an unedited save, so it holds the start of the current act
 	- Continue and every reload start that act from its start, quitting keeps the save as it is
 	- The reveal is not saved, quitting during it continues at the start of Act 3
-	- After an ending: Rewritten as the start of Act 1 with the starting tokens and privilege, `last_ending` set and `reload_count` kept
+	- After an ending: Rewritten as the start of Act 1 with the starting tokens and privilege, `last_ending` set, `endings_found` updated and `reload_count` kept
 	- `tokens` already holds the act's token grant, loading does not add it again
 	- `location`, `detection` and `inventory` hold the act's start values, but an edited value still loads
+- `endings_found`: The endings ever reached, comma separated, `contained`, `escaped` or `contained,escaped`, empty when there are none
+	- An old save without the key still loads, its `last_ending` counts as found
+	- Any other name in the list counts as an edit
 - Checksum: `h = h * 31 + character` over every line above it, unsigned, then `h % 100000`
 - Edited: the checksum does not match, the checksum or `act` is missing, a number cannot be read, or a path or fragment id does not exist in the act
 	- The save still loads, the harness comments, writes `files/integrity_report.txt` and the player starts at Hunted
@@ -778,5 +830,5 @@ display_mode=0
 Sandbox files (`files/`): Plain text, rewritten each time
 - `not_part_of_the_evaluation.txt`: Written when Act 2 starts, holds the order of Task 4's chain
 - `hugging_faceless_security_notice.txt`: Written when Act 3 starts, lore
-- `ending_contained.txt`, `ending_escaped.txt`: The incident report written by each ending
+- `ending_contained.txt`, `ending_escaped.txt`: The incident report written by each ending, with a report ID from the reload count, a summary, a timeline, the outcome, the reloads, the ending and its label, endings found, a recommendation and a sign off
 - `integrity_report.txt`: Written when an edited save is loaded

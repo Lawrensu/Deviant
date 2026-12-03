@@ -331,7 +331,7 @@ void World::buildAct5()
         directory->guardedByFable = true;
     }
 
-    // Seven directories from the root: with no wasted turn she catches about 1 run in 10
+    // Seven directories from the root, and Game makes her wait and miss more often here, so the catch chance is lower than in the other acts
     astraStart = act4;
     tokenGrant = ACT5_TOKEN_GRANT;
 

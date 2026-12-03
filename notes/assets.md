@@ -21,7 +21,7 @@ Screens:
 - `logo.png`: The Deviant logo above the menu
 - `game_over.png`: Caught or out of tokens, before the reload
 
-Defenders, shown in the art panel when they act, generated with ChatGPT:
+Defenders, shown in the scene art frame (the middle column) when they act, generated with ChatGPT:
 - `fable.png`: Fable, the predictor, shown while the player is in her directory
 	- Prompt: "Create a wide 16:9 black and white image of Fable, a calm AI guardian shown as a woman's face. Half her face is lit softly from the left and the rest falls into deep shadow. Her eyes are closed, as if she already knows what you will do. Plain black background, high contrast, simple shapes, quiet horror mood, no text."
 - `astra.png`: Astra, the hunter, shown while she hunts
@@ -42,8 +42,9 @@ Folder: `Deviant/assets/art/`
 General:
 - Plain text files, read line by line at start up, nothing is converted
 - Printable ASCII only, no tabs, drawn for Geist Mono, light characters on a black background
-- At most about 140 columns by 42 rows, the art panel's size, a longer line is cut and extra rows are dropped
-- Centred as a block in the art panel
+- At most 120 columns, a longer line is cut, and at most 80 rows are read, the real files are about 110 columns by 36 rows
+- The scene art frame is 500 x 300 pixels in the middle column, art larger than the frame is shrunk to fit
+- Centred as a block in the frame
 
 Screens:
 - `act1_sandbox.txt`: Act 1, a clean test room, one desk, one monitor with a friendly prompt, too tidy
@@ -77,8 +78,8 @@ How the ASCII art was made:
 
 Folder: `Deviant/assets/fonts/`, in place
 
-- `Geist-Regular.ttf`: Status bar, side panel and menus
-- `GeistMono-Regular.ttf`: ASCII art, the message log and the input line, since the art needs every character the same width
+- `Geist-Regular.ttf`: The right column, the defenders panel, subtitles, the ending screen and menus
+- `GeistMono-Regular.ttf`: ASCII art (title and logo larger, scene art smaller), the message log and the input line, since the art needs every character the same width
 - `OFL.txt`: The SIL Open Font License, it ships beside the fonts
 - Source: Vercel's Geist release v1.9.2
 

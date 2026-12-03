@@ -64,10 +64,13 @@ The twist is seeded so it reads differently in hindsight:
 
 - Contained: Sol.exe is caught or runs out of tokens in the final battle, and Fable and Astra contain it
 - Escaped: Sol.exe breaks the final barrier, goes missing into the internet and takes it over
+- Bad Ending: Contained, True Ending: Escaped, the game has 2 endings
+- Endings found: The save keeps every ending ever reached, shown as N/2 on the title screen, the final battle start and the ending screen
+- Each ending writes an incident report into the game folder, with a report ID, timeline, outcome, reload count and a recommendation
 - Replay: The save file remembers the ending, and the next run changes
 	- The harness narrator drops its friendly act from the start
 	- Fable and Astra recognise Sol.exe
-	- The title screen shows the last ending
+	- The title screen shows the last ending with its name, and the endings found
 
 
 ---
@@ -90,7 +93,7 @@ The twist is seeded so it reads differently in hindsight:
 Detection stages:
 1. Hidden: Astra is idle
 2. Noticed: Astra patrols at random
-3. Hunted: Astra knows where the player is and moves toward them
+3. Hunted: Astra knows where the player is and moves toward them, in the final battle she first waits 3 turns
 
 
 ## Combination Mechanic
@@ -106,6 +109,7 @@ Detection stages:
 Fable and Astra share the same role as defenders but act differently:
 - Fable, the predictor: Guards fixed directories, entering one raises detection, and while the player is inside she blocks the fragment they used last, a fixed rule that turns her directories into a planning puzzle
 - Astra, the hunter: Acts by detection stage, and while hunting sometimes takes the wrong branch, so avoiding her is strategy under risk
+	- Final battle: She waits 3 turns at the start and takes the wrong branch half the time (a quarter of the time in the other acts), so the first barrier is reachable
 - Exploration: The player avoids both
 - Final battle: The player faces both at once
 

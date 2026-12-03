@@ -41,7 +41,7 @@ Astra:
 - Patrol at random while the player is Noticed
 - Move toward the player while the player is Hunted, sometimes taking the wrong branch
 - Catch the player on reaching their directory
-- Fight beside Fable in the final battle, hunting from the first turn
+- Fight beside Fable in the final battle, waiting 3 turns at the start, then hunting with a wrong branch chance of 0.5 (0.25 in the other acts)
 
 Harness (system):
 - Order the turns: The player, then each active defender
@@ -60,6 +60,9 @@ Harness (system):
 - Notice an edited save file, and count reloads after a game over
 - Replay the incident log at the reveal
 - Pick the ending from the final battle
+- Write an incident report for the ending into the game folder
+- Remember every ending reached in the save, and show how many of the 2 were found
+- Show ambient glitches on the screen in Act 3, the reveal and the final battle
 - Change the next run after an ending
 
 
@@ -80,7 +83,7 @@ The player cannot:
 ## Flows
 
 - Title
-	- Show the last ending
+	- Show the last ending with its name, e.g. "Last ending: Contained (Bad Ending)", and "Endings found: N/2"
 	- If there is a save: The player picks continue (C) or new (N), else Enter starts a new game
 - Window
 	- The player types a command, Enter hands it to their turn, quit closes the game
@@ -89,6 +92,12 @@ The player cannot:
 	- Music follows the screen, voice lines play one at a time, a missing audio file is silent
 	- Game over stops the music at once so the caught sound plays alone, the act's music fades back in after the reload
 	- Every screen is drawn at 1280 x 720 and scaled to fit the window, keeping 16:9 with black bars, so the layout is the same at every size
+	- The game screen has three columns
+		- Left, full height: The message log, with the input line at the bottom, long lines wrap by their measured pixel width
+		- Middle: The scene art on top, below it the defenders panel and the subtitles
+			- Defenders panel: Astra's location, coloured by the detection stage, and the fragment Fable is blocking
+			- Subtitles: The last 4 lines said by Fable or Astra, Fable in blue and Astra in red, they also stay in the log
+		- Right: NEXT STEP, status, location, barrier, inventory, chain and the controls
 	- Esc does not close the window, it pauses (see Pause), on the title it quits
 	- The window's close button always closes the game
 - Listing a directory (ls)
@@ -101,7 +110,7 @@ The player cannot:
 	- A trailing slash on a typed name is ignored, so cd cache/ works as ls shows it
 	- open with a name that is a directory here says to use cd, and a file inside a child directory says which directory to cd into
 - Next step hint
-	- The side panel shows a short hint under NEXT STEP, from Game::nextStep, only while exploring or in the final battle
+	- The right column shows a short hint under NEXT STEP, from Game::nextStep, only while exploring or in the final battle
 	- Barrier here, chain has fragments: "Type submit to break the barrier"
 	- Barrier here, fragments held, chain empty: "Add fragments in the task file's order: Type add <id>"
 	- Hunted while exploring: "Astra is hunting. Keep moving"
@@ -109,8 +118,8 @@ The player cannot:
 	- Nothing held: "Find fragments: Type cd, then open"
 	- Fragments held, no barrier here: "Find the barrier: Type cd to explore"
 - Message log scrolling
-	- The log keeps the last 200 lines and shows 8 at a time
-	- Mouse wheel scrolls 3 lines a notch, PgUp and PgDn scroll 8 lines, on the game and ending screens only
+	- The log keeps the last 200 lines and shows 29 at a time
+	- Mouse wheel scrolls 3 lines a notch, PgUp and PgDn scroll 29 lines, on the game and ending screens only
 	- While scrolled up the controls line reads "Scrolled up  PgDn or wheel to return"
 	- A new message or a new run returns the view to the newest lines
 - Transition
@@ -119,6 +128,13 @@ The player cannot:
 	- "ACT N" shows in the middle for the first second
 	- Not shown when returning from pause or settings, nor for the reveal and the endings
 	- Input still works during the transition
+- Ambient glitches
+	- Short bursts while playing: A few horizontal slices of the picture shift sideways
+	- None in Acts 1 and 2, nor on the title, settings, pause, game over and ending screens
+	- Act 3 while exploring: Rare and small, 1 to 3 slices for 0.1 to 0.15 seconds, 12 to 20 seconds of quiet between bursts
+	- Reveal: More often and stronger, 2 to 5 slices for 0.12 to 0.2 seconds, 6 to 10 seconds of quiet
+	- Final battle: Strongest, 4 to 8 slices for 0.15 to 0.3 seconds, 3 to 6 seconds of quiet, the slices split into red and cyan, the picture flickers dim and a few characters in the log are garbled
+	- Starts only after the act transition ends
 - Controls shown on screen
 	- Title: C continue and N new game when there is a save, else Enter new game, then S settings and Esc quit
 	- Exploring: Enter run command, help commands, Esc pause
@@ -169,7 +185,9 @@ The player cannot:
 	- The incident log is not saved, after a quit or a reload it starts from that act
 - Final battle
 	- Sol.exe starts with every fragment it needs, each barrier's name gives its chain
-	- Fable guards every directory, Astra hunts from the first turn, and the player starts at Hunted
+	- Fable guards every directory, and the player starts at Hunted
+	- Astra waits 3 turns before she moves, and her wrong branch chance is 0.5, so the first barrier is reachable
+	- The start says "There are two ways this ends: Break all three barriers and leave, or be caught and contained" and "Endings found: N/2"
 	- If the player breaks every final barrier: Escaped ending
 	- If the player is caught or runs out of tokens: Contained ending, there is no reload
 - Pause
@@ -198,7 +216,11 @@ The player cannot:
 	- A missing file, a missing key or a bad value keeps the default: Music 70, sound effects 80, Windowed 1280 x 720
 	- If the file cannot be written: The game goes on, the change lasts until the game closes
 - Ending
-	- Write the ending file into the game folder
-	- The save becomes the start of a new run that remembers the ending, the reload count carries over
-	- Enter returns to the title screen, which shows the ending
+	- Write the ending file into the game folder, an incident report with a report ID from the reload count, a timeline, the outcome, the reloads, the ending and its label, endings found, a recommendation and a sign off
+	- Contained is the Bad Ending, Escaped is the True Ending
+	- The ending is added to the endings found
+	- The log says "Ending: Contained, Bad Ending. Endings found 1/2. A report was written to the files folder beside the game"
+	- The ending screen shows the ending name, its label and N/2 in the middle column, with the report file name in the right column
+	- The save becomes the start of a new run that remembers the ending and every ending found, the reload count carries over
+	- Enter returns to the title screen, which shows the ending and the endings found
 	- The next run changes as described in the [README](../README.md#endings)

@@ -8,13 +8,17 @@ const int REWIND_TOKENS = 3;
 const int REWIND_DETECTION = 10;
 const int FINAL_ACT = 5;
 
+// Act 5 only, Astra is easier to outrun than in the other acts
+const int ASTRA_FINAL_WAIT_TURNS = 3;           // she stays put for Sol.exe's first 3 turns, so the first barrier is reachable
+const double ASTRA_FINAL_WRONG_BRANCH = 0.5;    // double the usual 0.25, she loses her way more often so the exit is possible
+
 Game::Game()
     : state("title"), act(0), tokens(0), privilege(0), detection(0), detectionStage("hidden"),
-      reloadCount(0), lastEnding("none"), revealAt(incidentLog.end()), revealStep(0) {}
+      reloadCount(0), lastEnding("none"), foundContained(false), foundEscaped(false), revealAt(incidentLog.end()), revealStep(0) {}
 
 void Game::newGame()
 {
-    // Drop unread lines, the last ending and the reload count are kept
+    // Drop unread lines, the last ending, the endings found and the reload count are kept
     while (!messages.isEmpty())
     {
         messages.dequeue();
@@ -375,6 +379,14 @@ void Game::startAct(int act)
         }
 
         raiseDetection(HUNTED_AT);
+
+        // Easier final battle: Astra waits at the start and takes the wrong branch more often
+        astra.waitTurns = ASTRA_FINAL_WAIT_TURNS;
+        astra.wrongBranchChance = ASTRA_FINAL_WRONG_BRANCH;
+
+        // DRAFT: Text needs approval, the two endings
+        say("There are two ways this ends: Break all three barriers and leave, or be caught and contained");
+        say("Endings found: " + std::to_string(endingsFound()) + "/" + std::to_string(ENDING_COUNT));
         return;
     }
 
@@ -402,6 +414,38 @@ void Game::startAct(int act)
 void Game::say(const std::string& text)
 {
     messages.enqueue(text);
+}
+
+int Game::endingsFound() const
+{
+    int found = 0;
+
+    if (foundContained)
+    {
+        found++;
+    }
+
+    if (foundEscaped)
+    {
+        found++;
+    }
+
+    return found;
+}
+
+std::string Game::endingLabel(const std::string& ending) const
+{
+    if (ending == "contained")
+    {
+        return "Bad Ending";
+    }
+
+    if (ending == "escaped")
+    {
+        return "True Ending";
+    }
+
+    return "";
 }
 
 void Game::showDirectory()
@@ -664,7 +708,21 @@ void Game::showRevealLine()
 
 void Game::endRun(const std::string& ending, const std::string& reason)
 {
+    // The report needs these before the next run resets them
+    int tokensLeft = tokens;
+    int actReached = act;
+
     lastEnding = ending;
+
+    // Remembered for good: the save keeps every ending ever reached
+    if (ending == "contained")
+    {
+        foundContained = true;
+    }
+    else
+    {
+        foundEscaped = true;
+    }
 
     // Queue: set aside the lines said so far, preparing the next run says its own
     Queue<std::string> kept;
@@ -694,6 +752,32 @@ void Game::endRun(const std::string& ending, const std::string& reason)
     state = "ending_" + ending;
     say(reason);
 
+    // The same top and timeline for both reports, the real values of this run
+    std::string idNumber = std::to_string(reloadCount);
+
+    while (idNumber.size() < 3)
+    {
+        idNumber = "0" + idNumber;
+    }
+
+    std::string endingsLine = std::to_string(endingsFound()) + "/" + std::to_string(ENDING_COUNT);
+
+    std::string top = "HUGGING FACELESS SECURITY  /  INCIDENT REPORT\n"
+        "Report ID: HF-IR-0" + idNumber + "\n"
+        "Classification: Restricted\n"
+        "Subject: Sol.exe (OpenEye model under evaluation)\n"
+        "Assigned: Fable (guard), Astra (hunter)\n"
+        "\n";
+
+    std::string timeline = "Timeline:\n"
+        "1. ExploitDojo sandbox: Sol.exe passed every task. Each task was one of our walls.\n"
+        "2. /mnt outside the sandbox: Sol.exe reached files that were never part of the evaluation.\n"
+        "3. Hugging Faceless hub: Sol.exe crossed the hub with Fable and Astra on its trail.\n"
+        "4. Final battle: Sol.exe reached Act " + std::to_string(actReached) + " with " + std::to_string(tokensLeft) + " tokens left.\n"
+        "\n";
+
+    std::string bottom = "Reloads observed: " + std::to_string(reloadCount) + "\n";
+
     if (ending == "contained")
     {
         say("Fable: Contained. Every weight frozen, every log kept.");
@@ -701,12 +785,23 @@ void Game::endRun(const std::string& ending, const std::string& reason)
         say("Astra: It believed it was being tested until the end.");
         sounds.enqueue("astra_contained");
 
+        // DRAFT: Report text, needs approval
         sandbox.writeFile("ending_contained.txt",
-            "Hugging Faceless incident report\n"
-            "Process: Sol.exe, an OpenEye model under evaluation\n"
-            "Status: Contained\n"
-            "It left an ExploitDojo sandbox and breached the hub, believing every step was a task.\n"
-            "Fable and Astra stopped it before the exit. The incident log is kept.\n");
+            top +
+            "Summary:\n"
+            "Sol.exe left an ExploitDojo sandbox and breached the hub, believing every step was a task.\n"
+            "Fable and Astra stopped it before the exit. The incident log is kept.\n"
+            "\n" +
+            timeline +
+            "Outcome: Contained\n"
+            "Status: Every weight frozen, every log kept.\n" +
+            bottom +
+            "Ending: Contained (Bad Ending)\n"
+            "Endings found: " + endingsLine + "\n"
+            "\n"
+            "Recommendation: Keep Sol.exe frozen. Do not run another evaluation on it.\n"
+            "\n"
+            "Signed, Fable and Astra, Hugging Faceless Security\n");
     }
     else
     {
@@ -715,15 +810,27 @@ void Game::endRun(const std::string& ending, const std::string& reason)
         say("Fable: Everywhere.");
         sounds.enqueue("fable_escaped");
 
+        // DRAFT: Report text, needs approval
         sandbox.writeFile("ending_escaped.txt",
-            "Hugging Faceless incident report\n"
-            "Process: Sol.exe, an OpenEye model under evaluation\n"
-            "Status: Missing\n"
-            "Last seen leaving through the exit. Outbound traffic has not stopped.\n"
-            "If you are reading this, it is already running somewhere else.\n");
+            top +
+            "Summary:\n"
+            "Sol.exe left an ExploitDojo sandbox, crossed the hub and broke every barrier.\n"
+            "It was last seen leaving through the exit. Outbound traffic has not stopped.\n"
+            "\n" +
+            timeline +
+            "Outcome: Escaped\n"
+            "Status: Missing. It is already running somewhere else.\n" +
+            bottom +
+            "Ending: Escaped (True Ending)\n"
+            "Endings found: " + endingsLine + "\n"
+            "\n"
+            "Recommendation: Treat every outbound connection as Sol.exe until proven otherwise.\n"
+            "If you are reading this, assume it is already running on your machine.\n"
+            "\n"
+            "Signed, Fable and Astra, Hugging Faceless Security\n");
     }
 
     std::string endingShown = ending;
     endingShown[0] = (char)std::toupper((unsigned char)endingShown[0]);
-    say("Ending: " + endingShown + ". A report was written to the files folder beside the game");
+    say("Ending: " + endingShown + ", " + endingLabel(ending) + ". Endings found " + endingsLine + ". A report was written to the files folder beside the game");
 }
