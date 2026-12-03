@@ -20,8 +20,10 @@ void MoveCommand::execute(Game& game)
 {
     previous = game.player.location;
     game.player.location = target;
-    game.say("Moved to " + target->path());
     game.sounds.enqueue("sfx_move");
+
+    // The listing starts with the path, so no separate "Moved to" line
+    game.showDirectory();
 }
 
 void MoveCommand::undo(Game& game)

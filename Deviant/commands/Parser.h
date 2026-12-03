@@ -25,8 +25,6 @@ private:
     Command* parseRemove(Game& game);
     Command* parseSubmit(Game& game);
 
-    void showDirectory(Game& game);
-    void suggestMoves(Game& game);
     void showInventory(Game& game);
     void showChain(Game& game);
     void showStatus(Game& game);

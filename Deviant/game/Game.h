@@ -16,7 +16,7 @@
 class Command;
 
 const int CHAIN_LIMIT = 4;
-const int STARTING_TOKENS = 60;
+const int STARTING_TOKENS = 72;   // DRAFT: was 60, Act 1 about 2.0x a first-time run (36 tokens)
 const int STARTING_PRIVILEGE = 0;
 
 // The game state, resources, actors and turn loop
@@ -82,6 +82,9 @@ public:
     // Add a line for the player
     void say(const std::string& text);
 
+    // Say what is in the current directory, what ls shows, also shown after every move
+    void showDirectory();
+
     // A short hint for what to do next, up to 2 lines, empty when there is none
     std::string nextStep() const;
 
@@ -91,6 +94,7 @@ private:
 
     void writeSave();   // tells the player when the save cannot be written
     void clearHistory();
+    void suggestMoves();    // one "Try:" line from the real names here, part of showDirectory
     bool actComplete();
     void gameOver(const std::string& reason);
     void startReveal();

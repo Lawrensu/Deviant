@@ -50,6 +50,10 @@ Astra:
 Harness (system):
 - Order the turns: The player, then each active defender
 - Charge tokens for every action, and add tokens at the start of each act after the first
+- DRAFT token budgets: Act 1 starts with 72 tokens, then each act adds to what is left: Act 2 adds 55, Act 3 adds 40, Act 5 adds 10
+- DRAFT costs: Move, open, unlock, add and remove cost 1, submit costs 2 (a wrong chain 3 more), rewind costs 3, views are free
+- DRAFT cheapest run per act: Act 1 costs 23, Act 2 costs 30, Act 3 costs 32, Act 5 costs 15
+- DRAFT first-time run per act: Act 1 costs about 36, Act 2 about 49, Act 3 about 49, so it starts each act with about 2.0x, 1.9x and 1.7x what it needs
 - Raise detection and change its stage
 - Record every action for rewind and for the incident log
 - Write clue, lore and ending files into the game folder
@@ -91,6 +95,9 @@ The player cannot:
 	- Esc does not close the window, it pauses (see Pause), on the title it quits
 	- The window's close button always closes the game
 - Listing a directory (ls)
+	- cd and cd .. show the same listing right after a successful move, so ls is only needed to look again (DRAFT)
+	- The listing is free and starts with the path, so there is no separate "Moved to" line; a refused cd shows no listing
+	- Rewinding a move does not list
 	- Shows the barrier, the child directories and the files, locked ones with their privilege cost
 	- Ends with one line of suggestions from the real names here, e.g. "Try: Type cd logs, open notes.txt" (DRAFT)
 	- A locked first directory or file is suggested as unlock instead, and cd .. only when there is nothing else here
@@ -102,8 +109,8 @@ The player cannot:
 	- Barrier here, fragments held, chain empty: "Add fragments: Type add <id>"
 	- Hunted while exploring: "Astra is hunting. Keep moving"
 	- A locked directory or file here that the privilege can open: "Open the way: Type unlock <name>"
-	- Nothing held: "Find fragments: Type ls, then open"
-	- Fragments held, no barrier here: "Find the barrier: Type ls and cd"
+	- Nothing held: "Find fragments: Type cd, then open"
+	- Fragments held, no barrier here: "Find the barrier: Type cd to explore"
 - Message log scrolling
 	- The log keeps the last 200 lines and shows 8 at a time
 	- Mouse wheel scrolls 3 lines a notch, PgUp and PgDn scroll 8 lines, on the game and ending screens only

@@ -407,6 +407,108 @@ void Game::say(const std::string& text)
     messages.enqueue(text);
 }
 
+void Game::showDirectory()
+{
+    Directory* here = player.location;
+    say(here->path());
+
+    if (here->barrier != nullptr)
+    {
+        if (here->barrier->broken)
+        {
+            say("  barrier: " + here->barrier->name + " (broken)");
+        }
+        else
+        {
+            say("  barrier: " + here->barrier->name);
+        }
+    }
+
+    for (int i = 0; i < here->childCount; i++)
+    {
+        Directory* child = here->children[i];
+
+        if (child->locked)
+        {
+            say("  " + child->name + "/  (locked, " + std::to_string(child->unlockCost) + " privilege)");
+        }
+        else
+        {
+            say("  " + child->name + "/");
+        }
+    }
+
+    for (int i = 0; i < here->fileCount; i++)
+    {
+        File* file = here->files[i];
+
+        if (file->locked)
+        {
+            say("  " + file->name + "  (locked, " + std::to_string(file->unlockCost) + " privilege)");
+        }
+        else
+        {
+            say("  " + file->name);
+        }
+    }
+
+    suggestMoves();
+}
+
+// One line of suggestions from the real names in this directory
+void Game::suggestMoves()
+{
+    Directory* here = player.location;
+    std::string line = "";
+
+    // First directory: cd when open, unlock when locked
+    if (here->childCount > 0)
+    {
+        Directory* child = here->children[0];
+
+        if (child->locked)
+        {
+            line = "unlock " + child->name;
+        }
+        else
+        {
+            line = "cd " + child->name;
+        }
+    }
+
+    // First file, same rule
+    if (here->fileCount > 0)
+    {
+        File* file = here->files[0];
+
+        if (line != "")
+        {
+            line = line + ", ";
+        }
+
+        if (file->locked)
+        {
+            line = line + "unlock " + file->name;
+        }
+        else
+        {
+            line = line + "open " + file->name;
+        }
+    }
+
+    // Nothing else here: the only way is back
+    if (line == "" && here->parent != nullptr)
+    {
+        line = "cd ..";
+    }
+
+    if (line != "")
+    {
+        // DRAFT
+        say("Try: Type " + line);
+    }
+}
+
 // Hints come only from state the game already tracks, the most urgent first
 std::string Game::nextStep() const
 {
@@ -473,12 +575,12 @@ std::string Game::nextStep() const
     if (inventory.size() == 0)
     {
         // DRAFT
-        return "Find fragments:\nType ls, then open";
+        return "Find fragments:\nType cd, then open";
     }
 
     // Fragments held but no barrier here
     // DRAFT
-    return "Find the barrier:\nType ls and cd";
+    return "Find the barrier:\nType cd to explore";
 }
 
 void Game::clearHistory()

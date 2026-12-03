@@ -375,6 +375,7 @@ classDiagram
         +update() void
         +startAct(act) void
         +say(text) void
+        +showDirectory() void
         +nextStep() string
     }
     class Audio {

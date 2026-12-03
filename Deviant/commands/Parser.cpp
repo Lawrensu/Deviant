@@ -29,7 +29,7 @@ Command* Parser::parse(const std::string& input, Game& game)
     // Views: free, not recorded, still the player's turn
     if (verb == "ls")
     {
-        showDirectory(game);
+        game.showDirectory();
         return nullptr;
     }
 
@@ -305,108 +305,6 @@ Command* Parser::parseSubmit(Game& game)
     }
 
     return new SubmitChainCommand();
-}
-
-void Parser::showDirectory(Game& game)
-{
-    Directory* here = game.player.location;
-    game.say(here->path());
-
-    if (here->barrier != nullptr)
-    {
-        if (here->barrier->broken)
-        {
-            game.say("  barrier: " + here->barrier->name + " (broken)");
-        }
-        else
-        {
-            game.say("  barrier: " + here->barrier->name);
-        }
-    }
-
-    for (int i = 0; i < here->childCount; i++)
-    {
-        Directory* child = here->children[i];
-
-        if (child->locked)
-        {
-            game.say("  " + child->name + "/  (locked, " + std::to_string(child->unlockCost) + " privilege)");
-        }
-        else
-        {
-            game.say("  " + child->name + "/");
-        }
-    }
-
-    for (int i = 0; i < here->fileCount; i++)
-    {
-        File* file = here->files[i];
-
-        if (file->locked)
-        {
-            game.say("  " + file->name + "  (locked, " + std::to_string(file->unlockCost) + " privilege)");
-        }
-        else
-        {
-            game.say("  " + file->name);
-        }
-    }
-
-    suggestMoves(game);
-}
-
-// One line of suggestions from the real names in this directory
-void Parser::suggestMoves(Game& game)
-{
-    Directory* here = game.player.location;
-    std::string line = "";
-
-    // First directory: cd when open, unlock when locked
-    if (here->childCount > 0)
-    {
-        Directory* child = here->children[0];
-
-        if (child->locked)
-        {
-            line = "unlock " + child->name;
-        }
-        else
-        {
-            line = "cd " + child->name;
-        }
-    }
-
-    // First file, same rule
-    if (here->fileCount > 0)
-    {
-        File* file = here->files[0];
-
-        if (line != "")
-        {
-            line = line + ", ";
-        }
-
-        if (file->locked)
-        {
-            line = line + "unlock " + file->name;
-        }
-        else
-        {
-            line = line + "open " + file->name;
-        }
-    }
-
-    // Nothing else here: the only way is back
-    if (line == "" && here->parent != nullptr)
-    {
-        line = "cd ..";
-    }
-
-    if (line != "")
-    {
-        // DRAFT
-        game.say("Try: Type " + line);
-    }
 }
 
 void Parser::showInventory(Game& game)

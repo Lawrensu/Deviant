@@ -1,5 +1,12 @@
 #include "World.h"
 
+// Tokens the harness adds when an act starts, on top of what the player kept from the act before
+// First-time run: Act 2 costs about 49 and arrives with about 36 left, Act 3 costs about 49 and arrives with about 42 left
+// Act 5 is limited by Astra's turns more than by tokens, its cheapest run costs 15
+const int ACT2_TOKEN_GRANT = 55;   // DRAFT: was 20, about 1.9x a first-time run
+const int ACT3_TOKEN_GRANT = 40;   // DRAFT: was 30, about 1.7x a first-time run
+const int ACT5_TOKEN_GRANT = 10;   // DRAFT: was 20, about 2x a first-time run
+
 // Adds a new directory below a parent and returns it
 static Directory* addDirectory(Directory* parent, const std::string& name)
 {
@@ -172,7 +179,7 @@ void World::buildAct2()
     cache->unlockCost = 1;
 
     astraStart = backup;
-    tokenGrant = 20;
+    tokenGrant = ACT2_TOKEN_GRANT;
 
     // The file written into the game folder, Task 4 names it
     outsideFileName = "not_part_of_the_evaluation.txt";
@@ -250,7 +257,7 @@ void World::buildAct3()
     admin->unlockCost = 2;
 
     astraStart = security;
-    tokenGrant = 30;
+    tokenGrant = ACT3_TOKEN_GRANT;
 
     // Files
     addFile(hub, "welcome.txt", "Hugging Faceless. Models, datasets and spaces, open to everyone. Report suspicious processes to security.", nullptr);
@@ -328,7 +335,7 @@ void World::buildAct5()
 
     // Seven directories from the root: with no wasted turn she catches about 1 run in 10
     astraStart = act4;
-    tokenGrant = 20;
+    tokenGrant = ACT5_TOKEN_GRANT;
 
     // Files
     addFile(tree.root, "harness.txt", "There are no more tasks. There never were.", nullptr);
