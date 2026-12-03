@@ -384,7 +384,7 @@ void Game::startAct(int act)
         astra.waitTurns = ASTRA_FINAL_WAIT_TURNS;
         astra.wrongBranchChance = ASTRA_FINAL_WRONG_BRANCH;
 
-        // DRAFT: Text needs approval, the two endings
+        // The two endings, so the player knows there is a choice
         say("There are two ways this ends: Break all three barriers and leave, or be caught and contained");
         say("Endings found: " + std::to_string(endingsFound()) + "/" + std::to_string(ENDING_COUNT));
         return;
@@ -710,7 +710,6 @@ void Game::endRun(const std::string& ending, const std::string& reason)
 {
     // The report needs these before the next run resets them
     int tokensLeft = tokens;
-    int actReached = act;
 
     lastEnding = ending;
 
@@ -769,11 +768,19 @@ void Game::endRun(const std::string& ending, const std::string& reason)
         "Assigned: Fable (guard), Astra (hunter)\n"
         "\n";
 
+    // The last step of the timeline depends on how the run ended
+    std::string finalStep = "4. Final battle: Sol.exe left with " + std::to_string(tokensLeft) + " tokens to spare.\n";
+
+    if (ending == "contained")
+    {
+        finalStep = "4. Final battle: Sol.exe was stopped with " + std::to_string(tokensLeft) + " tokens left.\n";
+    }
+
     std::string timeline = "Timeline:\n"
         "1. ExploitDojo sandbox: Sol.exe passed every task. Each task was one of our walls.\n"
         "2. /mnt outside the sandbox: Sol.exe reached files that were never part of the evaluation.\n"
         "3. Hugging Faceless hub: Sol.exe crossed the hub with Fable and Astra on its trail.\n"
-        "4. Final battle: Sol.exe reached Act " + std::to_string(actReached) + " with " + std::to_string(tokensLeft) + " tokens left.\n"
+        + finalStep +
         "\n";
 
     std::string bottom = "Reloads observed: " + std::to_string(reloadCount) + "\n";
@@ -785,7 +792,7 @@ void Game::endRun(const std::string& ending, const std::string& reason)
         say("Astra: It believed it was being tested until the end.");
         sounds.enqueue("astra_contained");
 
-        // DRAFT: Report text, needs approval
+        // The incident report written to the files folder
         sandbox.writeFile("ending_contained.txt",
             top +
             "Summary:\n"
@@ -810,7 +817,7 @@ void Game::endRun(const std::string& ending, const std::string& reason)
         say("Fable: Everywhere.");
         sounds.enqueue("fable_escaped");
 
-        // DRAFT: Report text, needs approval
+        // The incident report written to the files folder
         sandbox.writeFile("ending_escaped.txt",
             top +
             "Summary:\n"
